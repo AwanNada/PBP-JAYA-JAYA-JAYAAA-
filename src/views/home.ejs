@@ -1,0 +1,160 @@
+<%- include('partials/head') %>
+<%- include('partials/navbar') %>
+
+<section class="hero-banner-fst shadow-sm mb-4">
+  <div class="row align-items-center g-3">
+    <% if (currentUser && currentUser.role === 'mahasiswa' && studentSummary) { %>
+      <div class="col-lg-8">
+        <div class="hero-eyebrow mb-1"><%= t.heroStudentEyebrow %></div>
+        <h1 class="h2 fw-bold mb-2"><%= t.heroHello %>, <%= currentUser.full_name %>!</h1>
+        <p class="text-white-75 mb-0">
+          <%= t.heroStudentSub1 %> <strong><%= studentSummary.verifiedCount %> <%= t.heroVerifiedItems %></strong> <%= t.heroAnd %>
+          <strong><%= studentSummary.pendingCount %> <%= t.heroPendingItems %></strong> <%= t.heroWaitingAdmin %>
+        </p>
+      </div>
+      <div class="col-lg-4 d-flex flex-column align-items-lg-end gap-2">
+        <a href="/me/achievements" class="btn hero-cta-btn px-4 py-2">
+          <%= t.viewMyAchievements %> &rarr;
+        </a>
+        <span class="badge hero-stat-pill px-3 py-2">
+          <%= t.publicStatus %>: <%= studentSummary.isPublic ? t.statusActive : t.statusPrivate %>
+        </span>
+      </div>
+    <% } else { %>
+      <div class="col-lg-8">
+        <div class="hero-eyebrow mb-1"><%= t.heroPublicEyebrow %></div>
+        <h1 class="h2 fw-bold mb-2"><%= t.heroPublicTitle %></h1>
+        <h3 class="h6 fw-normal text-white-75 mb-0">
+          <%= t.heroPublicSub %>
+        </h3>
+      </div>
+      <div class="col-lg-4 d-flex flex-column align-items-lg-end gap-2">
+        <% if (!currentUser) { %>
+          <a href="/auth/register" class="btn hero-cta-btn px-4 py-2">
+            + <%= t.register %>
+          </a>
+        <% } %>
+        <span class="badge hero-stat-pill px-3 py-2">
+          <i class="bi bi-patch-check-fill text-info me-1"></i>
+          <%= totalVerifiedSystem %> <%= t.verifiedAchievementsBadge %>
+        </span>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<form action="/" method="GET" class="bg-white p-3 rounded-3 border shadow-sm mb-3">
+  <div class="row g-2 align-items-center">
+    <div class="col-lg-4">
+      <div class="input-group input-group-sm">
+        <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+        <input
+          type="text"
+          class="form-control border-start-0"
+          name="q"
+          value="<%= filters.q %>"
+          placeholder="<%= t.searchPlaceholder %>"
+        />
+      </div>
+    </div>
+    <div class="col-6 col-lg-2">
+      <select name="program" class="form-select form-select-sm" onchange="this.form.submit()">
+        <option value=""><%= t.filterProgram %></option>
+        <% programs.forEach((prog) => { %>
+          <option value="<%= prog.id %>" <%= Number(filters.program) === prog.id ? 'selected' : '' %>>
+            <%= prog.name %>
+          </option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="col-6 col-lg-2">
+      <select name="category" class="form-select form-select-sm" onchange="this.form.submit()">
+        <option value=""><%= t.filterCategory %></option>
+        <% categories.forEach((cat) => { %>
+          <option value="<%= cat.code %>" <%= filters.category === cat.code ? 'selected' : '' %>>
+            <%= lang === 'en' ? cat.name_en : cat.name_id %>
+          </option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="col-6 col-lg-2">
+      <select name="year" class="form-select form-select-sm" onchange="this.form.submit()">
+        <option value=""><%= t.filterYear %></option>
+        <% years.forEach((y) => { %>
+          <option value="<%= y.year %>" <%= Number(filters.year) === y.year ? 'selected' : '' %>>
+            <%= y.year %>
+          </option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="col-6 col-lg-2">
+      <select name="sort" class="form-select form-select-sm" onchange="this.form.submit()">
+        <option value="az" <%= filters.sort === 'az' ? 'selected' : '' %>><%= t.sortAZ %></option>
+        <option value="za" <%= filters.sort === 'za' ? 'selected' : '' %>><%= t.sortZA %></option>
+      </select>
+    </div>
+  </div>
+</form>
+
+<% if (portfolios.length === 0) { %>
+  <div class="bg-white border rounded-3 p-5 text-center">
+    <i class="bi bi-folder2-open fs-1 text-muted mb-2"></i>
+    <h2 class="h6 fw-bold"><%= t.emptyPortfolioTitle %></h2>
+    <p class="text-muted small mb-0">
+      <%= t.emptyPortfolioDesc %>
+    </p>
+  </div>
+<% } else { %>
+  <div class="d-flex flex-column gap-2">
+    <% portfolios.forEach((item) => { %>
+      <div class="portfolio-row-card d-flex align-items-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-3 min-w-0">
+          <div class="initial-badge">
+            <%= item.full_name.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase() %>
+          </div>
+          <div class="min-w-0">
+            <div class="fw-bold text-dark text-truncate">
+              <%= item.full_name %>
+              <span class="fw-normal text-muted">&bull; <%= item.program_name %></span>
+            </div>
+            <div class="small text-muted text-truncate">
+              <% if (item.highlight_title) { %>
+                <%= item.highlight_title %> &bull;
+              <% } %>
+              <span class="text-primary fw-semibold"><%= item.verified_count %> <%= t.verifiedAchievementsBadge %></span>
+            </div>
+          </div>
+        </div>
+
+        <a href="/portfolio/<%= item.public_id %>" class="text-primary fw-semibold small text-decoration-none flex-shrink-0">
+          <%= t.viewPortfolio %> &rarr;
+        </a>
+      </div>
+    <% }) %>
+  </div>
+
+  <nav class="d-flex justify-content-center align-items-center gap-2 mt-4">
+    <% if (pagination.page > 1) { %>
+      <a class="btn btn-sm btn-outline-secondary" href="/?page=<%= pagination.page - 1 %>&q=<%= encodeURIComponent(filters.q) %>&program=<%= filters.program %>&category=<%= filters.category %>&year=<%= filters.year %>&sort=<%= filters.sort %>">&laquo; <%= t.prevPage %></a>
+    <% } else { %>
+      <span class="btn btn-sm btn-outline-secondary disabled">&laquo; <%= t.prevPage %></span>
+    <% } %>
+
+    <% for (let p = 1; p <= pagination.totalPages; p++) { %>
+      <a
+        class="btn btn-sm <%= p === pagination.page ? 'btn-primary fw-bold' : 'btn-outline-secondary' %>"
+        href="/?page=<%= p %>&q=<%= encodeURIComponent(filters.q) %>&program=<%= filters.program %>&category=<%= filters.category %>&year=<%= filters.year %>&sort=<%= filters.sort %>"
+      >
+        <%= p %>
+      </a>
+    <% } %>
+
+    <% if (pagination.page < pagination.totalPages) { %>
+      <a class="btn btn-sm btn-outline-secondary" href="/?page=<%= pagination.page + 1 %>&q=<%= encodeURIComponent(filters.q) %>&program=<%= filters.program %>&category=<%= filters.category %>&year=<%= filters.year %>&sort=<%= filters.sort %>"><%= t.nextPage %> &raquo;</a>
+    <% } else { %>
+      <span class="btn btn-sm btn-outline-secondary disabled"><%= t.nextPage %> &raquo;</span>
+    <% } %>
+  </nav>
+<% } %>
+
+<%- include('partials/footer') %>

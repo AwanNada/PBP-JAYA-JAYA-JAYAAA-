@@ -1,0 +1,124 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3">
+        <h1 class="h5 fw-bold mb-0"><%= t.profilePhotoTitle %></h1>
+      </div>
+      <div class="card-body">
+        <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-4">
+          <% if (profile.profile_photo_path) { %>
+            <img src="/me/profile/photo" alt="Profile Photo" class="avatar-circle" />
+          <% } else { %>
+            <div class="avatar-placeholder">
+              <%= profile.full_name.charAt(0).toUpperCase() %>
+            </div>
+          <% } %>
+
+          <div class="flex-grow-1">
+            <form action="/me/profile/photo" method="POST" enctype="multipart/form-data" class="mb-2">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+              <label for="profile_photo" class="form-label small fw-semibold">
+                <%= t.uploadPhotoLabel %>
+              </label>
+              <div class="input-group">
+                <input type="file" class="form-control" id="profile_photo" name="profile_photo" accept="image/jpeg,image/png" required />
+                <button type="submit" class="btn btn-primary"><%= t.uploadPhotoBtn %></button>
+              </div>
+            </form>
+
+            <% if (profile.profile_photo_path) { %>
+              <form action="/me/profile/photo/remove" method="POST" class="d-inline">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                <button type="submit" class="btn btn-outline-danger btn-sm">
+                  <i class="bi bi-trash me-1"></i><%= t.removePhotoBtn %>
+                </button>
+              </form>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white py-3">
+        <h2 class="h5 fw-bold mb-0"><%= t.editProfileHeader %></h2>
+      </div>
+      <div class="card-body">
+        <% if (error) { %>
+          <div class="alert alert-danger py-2 small"><%= error %></div>
+        <% } %>
+
+        <form action="/me/profile" method="POST">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold"><%= t.nimReadonlyLabel %></label>
+            <input type="text" class="form-control bg-light" value="<%= profile.nim %>" disabled />
+          </div>
+
+          <div class="mb-3">
+            <label for="full_name" class="form-label fw-semibold"><%= t.fullNameLabel %></label>
+            <input
+              type="text"
+              class="form-control"
+              id="full_name"
+              name="full_name"
+              value="<%= profile.full_name %>"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <label for="study_program_id" class="form-label fw-semibold"><%= t.programLabel %></label>
+            <select class="form-select" id="study_program_id" name="study_program_id" required>
+              <% programs.forEach((prog) => { %>
+                <option value="<%= prog.id %>" <%= profile.study_program_id === prog.id ? 'selected' : '' %>>
+                  <%= prog.name %>
+                </option>
+              <% }) %>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label for="bio" class="form-label fw-semibold"><%= t.bioLabel %></label>
+            <textarea
+              class="form-control"
+              id="bio"
+              name="bio"
+              rows="4"
+              placeholder="<%= t.bioPlaceholder %>"
+            ><%= profile.bio || '' %></textarea>
+          </div>
+
+          <div class="form-check form-switch p-3 rounded-3 bg-light border mb-4">
+            <input
+              class="form-check-input ms-0 me-3"
+              type="checkbox"
+              role="switch"
+              id="portfolio_is_public"
+              name="portfolio_is_public"
+              value="1"
+              <%= profile.portfolio_is_public ? 'checked' : '' %>
+            />
+            <label class="form-check-label fw-semibold" for="portfolio_is_public">
+              <%= t.publishToggleLabel %>
+              <span class="d-block fw-normal small text-muted">
+                <%= t.publishToggleDesc %>
+              </span>
+            </label>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2">
+            <a href="/me/profile" class="btn btn-outline-secondary"><%= t.cancel %></a>
+            <button type="submit" class="btn btn-primary fw-semibold px-4"><%= t.saveChanges %></button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,85 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<div class="card border-0 shadow-sm overflow-hidden">
+  <div class="hero-banner-fst rounded-0 py-4 px-4">
+    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <% if (profile.profile_photo_path) { %>
+          <img src="/me/profile/photo" alt="Profile Photo" class="avatar-circle bg-white" />
+        <% } else { %>
+          <div class="avatar-placeholder border border-2 border-white">
+            <%= profile.full_name.charAt(0).toUpperCase() %>
+          </div>
+        <% } %>
+        <div>
+          <h1 class="h4 fw-bold mb-1"><%= profile.full_name %></h1>
+          <div class="text-white-75 small">
+            <%= profile.program_name %> &bull; <%= t.facultyName %>
+          </div>
+          <div class="mt-2">
+            <% if (profile.portfolio_is_public) { %>
+              <span class="badge bg-success"><i class="bi bi-globe me-1"></i><%= t.publicPortfolioActive %></span>
+            <% } else { %>
+              <span class="badge bg-secondary"><i class="bi bi-lock-fill me-1"></i><%= t.privatePortfolioBadge %></span>
+            <% } %>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <a href="/me/profile/edit" class="btn hero-cta-btn px-3 py-2">
+          <i class="bi bi-pencil-square me-1"></i><%= t.editProfile %>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-body p-4">
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div class="p-3 rounded-3 bg-light border h-100">
+          <h2 class="h6 fw-bold text-primary mb-3"><%= t.privateInfoTitle %></h2>
+          <dl class="row mb-0 small">
+            <dt class="col-sm-4 text-muted">NIM</dt>
+            <dd class="col-sm-8 fw-semibold"><%= profile.nim %></dd>
+
+            <dt class="col-sm-4 text-muted">Email</dt>
+            <dd class="col-sm-8"><%= profile.email %></dd>
+
+            <dt class="col-sm-4 text-muted"><%= t.programLabel %></dt>
+            <dd class="col-sm-8"><%= profile.program_name %></dd>
+
+            <dt class="col-sm-4 text-muted"><%= t.publicIdLabel %></dt>
+            <dd class="col-sm-8"><code><%= profile.public_id %></code></dd>
+          </dl>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="p-3 rounded-3 bg-light border h-100">
+          <h2 class="h6 fw-bold text-primary mb-3"><%= t.bioSummaryTitle %></h2>
+          <% if (profile.bio) { %>
+            <p class="small mb-0" style="white-space: pre-line;"><%= profile.bio %></p>
+          <% } else { %>
+            <p class="small text-muted fst-italic mb-0"><%= t.emptyBioText %></p>
+          <% } %>
+        </div>
+      </div>
+    </div>
+
+    <div class="alert alert-info border-0 mt-4 mb-0 small d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div>
+        <i class="bi bi-shield-lock-fill me-2"></i>
+        <strong><%= t.privacyNoteTitle %></strong> <%= t.privacyNoteText %>
+      </div>
+      <% if (profile.portfolio_is_public) { %>
+        <a href="/portfolio/<%= profile.public_id %>" class="btn btn-sm btn-primary">
+          <%= t.openPublicLink %>
+        </a>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
