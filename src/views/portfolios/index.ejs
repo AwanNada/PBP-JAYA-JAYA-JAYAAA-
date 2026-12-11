@@ -1,0 +1,148 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<% const isEn = lang === 'en'; %>
+
+<section class="hero-banner-fst shadow-sm mb-4">
+  <div class="row align-items-center g-3">
+    <div class="col-lg-8">
+      <div class="hero-eyebrow mb-1">
+        <%= isEn ? 'FACULTY OF SCIENCE AND TECHNOLOGY' : 'FAKULTAS SAINS DAN TEKNOLOGI' %>
+      </div>
+      <h1 class="h2 fw-bold mb-2">
+        <%= isEn ? 'Public Student Portfolio Directory' : 'Direktori Portofolio Publik Mahasiswa' %>
+      </h1>
+      <p class="text-white-75 mb-0">
+        <%= isEn
+          ? 'Browse published FST student portfolios by study program, verified achievement category, and achievement year.'
+          : 'Jelajahi portofolio publik mahasiswa FST berdasarkan program studi, kategori prestasi terverifikasi, dan tahun.' %>
+      </p>
+    </div>
+    <div class="col-lg-4 d-flex justify-content-lg-end">
+      <span class="badge hero-stat-pill px-3 py-2">
+        <i class="bi bi-people-fill text-info me-1"></i>
+        <%= pagination.totalItems %> <%= isEn ? 'public portfolios' : 'portofolio publik' %>
+      </span>
+    </div>
+  </div>
+</section>
+
+<form action="/portfolios" method="GET" class="bg-white p-3 rounded-3 border shadow-sm mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-4">
+      <label for="programFilter" class="form-label small fw-semibold mb-1"><%= t.filterProgram %></label>
+      <select id="programFilter" name="program" class="form-select form-select-sm">
+        <option value=""><%= isEn ? 'All Study Programs' : 'Semua Program Studi' %></option>
+        <% programs.forEach((prog) => { %>
+          <option value="<%= prog.id %>" <%= Number(filters.program) === prog.id ? 'selected' : '' %>>
+            <%= prog.name %>
+          </option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div class="col-md-3">
+      <label for="categoryFilter" class="form-label small fw-semibold mb-1"><%= t.filterCategory %></label>
+      <select id="categoryFilter" name="category" class="form-select form-select-sm">
+        <option value=""><%= isEn ? 'All Categories' : 'Semua Kategori' %></option>
+        <% categories.forEach((cat) => { %>
+          <option value="<%= cat.code %>" <%= filters.category === cat.code ? 'selected' : '' %>>
+            <%= isEn ? cat.name_en : cat.name_id %>
+          </option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div class="col-md-3">
+      <label for="yearFilter" class="form-label small fw-semibold mb-1"><%= t.filterYear %></label>
+      <select id="yearFilter" name="year" class="form-select form-select-sm">
+        <option value=""><%= isEn ? 'All Years' : 'Semua Tahun' %></option>
+        <% years.forEach((y) => { %>
+          <option value="<%= y.year %>" <%= Number(filters.year) === y.year ? 'selected' : '' %>>
+            <%= y.year %>
+          </option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div class="col-md-2 d-flex gap-1">
+      <button type="submit" class="btn btn-sm btn-primary flex-grow-1 fw-semibold">
+        <i class="bi bi-funnel me-1"></i><%= isEn ? 'Filter' : 'Filter' %>
+      </button>
+      <a href="/portfolios" class="btn btn-sm btn-outline-secondary" title="<%= isEn ? 'Reset' : 'Reset' %>">
+        <i class="bi bi-arrow-counterclockwise"></i>
+      </a>
+    </div>
+  </div>
+</form>
+
+<% if (portfolios.length === 0) { %>
+  <div class="bg-white border rounded-3 p-5 text-center">
+    <i class="bi bi-folder2-open fs-1 text-muted mb-2 d-block"></i>
+    <h2 class="h6 fw-bold"><%= t.emptyPortfolioTitle %></h2>
+    <p class="text-muted small mb-0"><%= t.emptyPortfolioDesc %></p>
+  </div>
+<% } else { %>
+  <div class="d-flex flex-column gap-2">
+    <% portfolios.forEach((item) => { %>
+      <div class="portfolio-row-card d-flex align-items-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-3 min-w-0">
+          <% if (item.has_photo) { %>
+            <img
+              src="/portfolio/<%= item.public_id %>/photo"
+              alt="<%= item.full_name %>"
+              class="rounded-circle object-fit-cover border"
+              style="width: 46px; height: 46px; flex-shrink: 0;"
+            />
+          <% } else { %>
+            <div class="initial-badge">
+              <%= item.full_name.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase() %>
+            </div>
+          <% } %>
+          <div class="min-w-0">
+            <div class="fw-bold text-dark text-truncate">
+              <%= item.full_name %>
+              <span class="fw-normal text-muted">&bull; <%= item.program_name %></span>
+            </div>
+            <div class="small text-muted text-truncate">
+              <% if (item.highlight_title) { %>
+                <%= item.highlight_title %> &bull;
+              <% } %>
+              <span class="text-primary fw-semibold"><%= item.verified_count %> <%= t.verifiedAchievementsBadge %></span>
+            </div>
+          </div>
+        </div>
+
+        <a href="/portfolio/<%= item.public_id %>" class="btn btn-sm btn-outline-primary flex-shrink-0 fw-semibold">
+          <%= t.viewPortfolio %> &rarr;
+        </a>
+      </div>
+    <% }) %>
+  </div>
+
+  <% if (pagination.totalPages > 1) { %>
+    <nav class="d-flex justify-content-center align-items-center gap-2 mt-4">
+      <% if (pagination.page > 1) { %>
+        <a class="btn btn-sm btn-outline-secondary" href="/portfolios?page=<%= pagination.page - 1 %>&program=<%= filters.program %>&category=<%= encodeURIComponent(filters.category) %>&year=<%= filters.year %>">&laquo; <%= t.prevPage %></a>
+      <% } else { %>
+        <span class="btn btn-sm btn-outline-secondary disabled">&laquo; <%= t.prevPage %></span>
+      <% } %>
+
+      <% for (let p = 1; p <= pagination.totalPages; p++) { %>
+        <a
+          class="btn btn-sm <%= p === pagination.page ? 'btn-primary fw-bold' : 'btn-outline-secondary' %>"
+          href="/portfolios?page=<%= p %>&program=<%= filters.program %>&category=<%= encodeURIComponent(filters.category) %>&year=<%= filters.year %>"
+        >
+          <%= p %>
+        </a>
+      <% } %>
+
+      <% if (pagination.page < pagination.totalPages) { %>
+        <a class="btn btn-sm btn-outline-secondary" href="/portfolios?page=<%= pagination.page + 1 %>&program=<%= filters.program %>&category=<%= encodeURIComponent(filters.category) %>&year=<%= filters.year %>"><%= t.nextPage %> &raquo;</a>
+      <% } else { %>
+        <span class="btn btn-sm btn-outline-secondary disabled"><%= t.nextPage %> &raquo;</span>
+      <% } %>
+    </nav>
+  <% } %>
+<% } %>
+
+<%- include('../partials/footer') %>

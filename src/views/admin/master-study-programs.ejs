@@ -1,0 +1,183 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<% const isEn = lang === 'en'; %>
+
+<%- include('./_master-tabs', { activeTab: 'programs' }) %>
+
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-header bg-white border-bottom py-3">
+    <h2 class="h6 fw-bold mb-0">
+      <i class="bi bi-plus-circle text-primary me-2"></i>
+      <%= isEn ? 'Add Study Program' : 'Tambah Program Studi' %>
+    </h2>
+  </div>
+  <div class="card-body">
+    <form action="/admin/master/study-programs" method="POST" class="row g-2 align-items-end">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <div class="col-md-9">
+        <label for="programNameInput" class="form-label small fw-semibold">
+          <%= isEn ? 'Study Program Name' : 'Nama Program Studi' %>
+        </label>
+        <input
+          type="text"
+          id="programNameInput"
+          name="name"
+          class="form-control"
+          maxlength="120"
+          required
+          placeholder="<%= isEn ? 'e.g., Teknik Informatika' : 'Contoh: Teknik Informatika' %>"
+        />
+      </div>
+      <div class="col-md-3 d-grid">
+        <button type="submit" class="btn btn-primary fw-semibold">
+          <i class="bi bi-plus-lg me-1"></i><%= isEn ? 'Add Program' : 'Tambah Prodi' %>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+    <h2 class="h6 fw-bold mb-0"><%= isEn ? 'Study Programs List' : 'Daftar Program Studi' %></h2>
+    <span class="badge bg-light text-dark border"><%= pagination.totalItems %> <%= isEn ? 'records' : 'data' %></span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead class="table-light">
+        <tr>
+          <th style="width: 70px;">ID</th>
+          <th><%= isEn ? 'Program Name' : 'Nama Program Studi' %></th>
+          <th class="text-center"><%= isEn ? 'Linked Students' : 'Mahasiswa Terkait' %></th>
+          <th><%= isEn ? 'Status' : 'Status' %></th>
+          <th class="text-end"><%= isEn ? 'Actions' : 'Aksi' %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (items.length === 0) { %>
+          <tr>
+            <td colspan="5" class="text-center text-muted py-4">
+              <%= isEn ? 'No study programs found.' : 'Belum ada data program studi.' %>
+            </td>
+          </tr>
+        <% } else { %>
+          <% items.forEach((item) => { %>
+            <tr>
+              <td class="text-muted">#<%= item.id %></td>
+              <td class="fw-semibold"><%= item.name %></td>
+              <td class="text-center"><%= Number(item.usage_count) || 0 %></td>
+              <td>
+                <% if (item.is_active) { %>
+                  <span class="badge bg-success-subtle text-success border border-success-subtle">
+                    <%= isEn ? 'Active' : 'Aktif' %>
+                  </span>
+                <% } else { %>
+                  <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">
+                    <%= isEn ? 'Inactive' : 'Nonaktif' %>
+                  </span>
+                <% } %>
+              </td>
+              <td class="text-end">
+                <div class="d-inline-flex gap-1">
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-primary"
+                    data-bs-toggle="modal"
+                    data-bs-target="#editProgramModal-<%= item.id %>"
+                  >
+                    <i class="bi bi-pencil-square me-1"></i><%= isEn ? 'Edit' : 'Ubah' %>
+                  </button>
+
+                  <% if (item.is_active) { %>
+                    <form
+                      action="/admin/master/study-programs/<%= item.id %>/deactivate"
+                      method="POST"
+                      class="d-inline"
+                      onsubmit="return confirm('<%= isEn ? 'Deactivate this study program?' : 'Nonaktifkan program studi ini?' %>');"
+                    >
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                      <button type="submit" class="btn btn-sm btn-outline-danger">
+                        <i class="bi bi-slash-circle me-1"></i><%= isEn ? 'Deactivate' : 'Nonaktifkan' %>
+                      </button>
+                    </form>
+                  <% } %>
+                </div>
+              </td>
+            </tr>
+
+            <div class="modal fade" id="editProgramModal-<%= item.id %>" tabindex="-1" aria-hidden="true">
+              <div class="modal-dialog">
+                <form action="/admin/master/study-programs/<%= item.id %>/update" method="POST" class="modal-content">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <div class="modal-header">
+                    <h3 class="modal-title h6 fw-bold">
+                      <%= isEn ? 'Edit Study Program' : 'Ubah Program Studi' %> #<%= item.id %>
+                    </h3>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                  </div>
+                  <div class="modal-body">
+                    <div class="mb-3">
+                      <label class="form-label small fw-semibold">
+                        <%= isEn ? 'Study Program Name' : 'Nama Program Studi' %>
+                      </label>
+                      <input
+                        type="text"
+                        name="name"
+                        class="form-control"
+                        maxlength="120"
+                        required
+                        value="<%= item.name %>"
+                      />
+                    </div>
+                    <div class="mb-0">
+                      <label class="form-label small fw-semibold"><%= isEn ? 'Status' : 'Status' %></label>
+                      <select name="is_active" class="form-select">
+                        <option value="1" <%= item.is_active ? 'selected' : '' %>><%= isEn ? 'Active' : 'Aktif' %></option>
+                        <option value="0" <%= !item.is_active ? 'selected' : '' %>><%= isEn ? 'Inactive' : 'Nonaktif' %></option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">
+                      <%= t.cancel %>
+                    </button>
+                    <button type="submit" class="btn btn-sm btn-primary fw-semibold">
+                      <%= t.saveChanges %>
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          <% }) %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+
+  <% if (pagination.totalPages > 1) { %>
+    <div class="card-footer bg-white border-top d-flex justify-content-center align-items-center gap-2 py-3">
+      <% if (pagination.page > 1) { %>
+        <a class="btn btn-sm btn-outline-secondary" href="/admin/master/study-programs?page=<%= pagination.page - 1 %>">&laquo; <%= t.prevPage %></a>
+      <% } else { %>
+        <span class="btn btn-sm btn-outline-secondary disabled">&laquo; <%= t.prevPage %></span>
+      <% } %>
+
+      <% for (let p = 1; p <= pagination.totalPages; p++) { %>
+        <a
+          class="btn btn-sm <%= p === pagination.page ? 'btn-primary fw-bold' : 'btn-outline-secondary' %>"
+          href="/admin/master/study-programs?page=<%= p %>"
+        >
+          <%= p %>
+        </a>
+      <% } %>
+
+      <% if (pagination.page < pagination.totalPages) { %>
+        <a class="btn btn-sm btn-outline-secondary" href="/admin/master/study-programs?page=<%= pagination.page + 1 %>"><%= t.nextPage %> &raquo;</a>
+      <% } else { %>
+        <span class="btn btn-sm btn-outline-secondary disabled"><%= t.nextPage %> &raquo;</span>
+      <% } %>
+    </div>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>

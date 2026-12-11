@@ -1,0 +1,211 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<% const isEn = lang === 'en'; %>
+
+<%- include('./_master-tabs', { activeTab: 'levels' }) %>
+
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-header bg-white border-bottom py-3">
+    <h2 class="h6 fw-bold mb-0">
+      <i class="bi bi-plus-circle text-primary me-2"></i>
+      <%= isEn ? 'Add Competition Level' : 'Tambah Tingkat Kompetisi' %>
+    </h2>
+  </div>
+  <div class="card-body">
+    <form action="/admin/master/competition-levels" method="POST" class="row g-2 align-items-end">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <div class="col-md-3">
+        <label for="lvlCodeInput" class="form-label small fw-semibold">
+          <%= isEn ? 'Stable Code' : 'Kode Unik' %>
+        </label>
+        <input
+          type="text"
+          id="lvlCodeInput"
+          name="code"
+          class="form-control"
+          maxlength="40"
+          pattern="[a-z0-9_]{2,40}"
+          required
+          placeholder="contoh: provincial"
+        />
+      </div>
+      <div class="col-md-3">
+        <label for="lvlNameIdInput" class="form-label small fw-semibold">
+          <%= isEn ? 'Indonesian Name' : 'Nama (Indonesia)' %>
+        </label>
+        <input
+          type="text"
+          id="lvlNameIdInput"
+          name="name_id"
+          class="form-control"
+          maxlength="100"
+          required
+          placeholder="Provinsi"
+        />
+      </div>
+      <div class="col-md-3">
+        <label for="lvlNameEnInput" class="form-label small fw-semibold">
+          <%= isEn ? 'English Name' : 'Nama (Inggris)' %>
+        </label>
+        <input
+          type="text"
+          id="lvlNameEnInput"
+          name="name_en"
+          class="form-control"
+          maxlength="100"
+          required
+          placeholder="Provincial"
+        />
+      </div>
+      <div class="col-md-3 d-grid">
+        <button type="submit" class="btn btn-primary fw-semibold">
+          <i class="bi bi-plus-lg me-1"></i><%= isEn ? 'Add Level' : 'Tambah Tingkat' %>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+    <h2 class="h6 fw-bold mb-0"><%= isEn ? 'Competition Levels List' : 'Daftar Tingkat Kompetisi' %></h2>
+    <span class="badge bg-light text-dark border"><%= pagination.totalItems %> <%= isEn ? 'records' : 'data' %></span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead class="table-light">
+        <tr>
+          <th style="width: 70px;">ID</th>
+          <th><%= isEn ? 'Code' : 'Kode' %></th>
+          <th><%= isEn ? 'Name (ID)' : 'Nama (ID)' %></th>
+          <th><%= isEn ? 'Name (EN)' : 'Nama (EN)' %></th>
+          <th class="text-center"><%= isEn ? 'Achievements' : 'Prestasi' %></th>
+          <th><%= isEn ? 'Status' : 'Status' %></th>
+          <th class="text-end"><%= isEn ? 'Actions' : 'Aksi' %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (items.length === 0) { %>
+          <tr>
+            <td colspan="7" class="text-center text-muted py-4">
+              <%= isEn ? 'No competition levels found.' : 'Belum ada data tingkat kompetisi.' %>
+            </td>
+          </tr>
+        <% } else { %>
+          <% items.forEach((item) => { %>
+            <tr>
+              <td class="text-muted">#<%= item.id %></td>
+              <td><code><%= item.code %></code></td>
+              <td class="fw-semibold"><%= item.name_id %></td>
+              <td><%= item.name_en %></td>
+              <td class="text-center"><%= Number(item.usage_count) || 0 %></td>
+              <td>
+                <% if (item.is_active) { %>
+                  <span class="badge bg-success-subtle text-success border border-success-subtle">
+                    <%= isEn ? 'Active' : 'Aktif' %>
+                  </span>
+                <% } else { %>
+                  <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">
+                    <%= isEn ? 'Inactive' : 'Nonaktif' %>
+                  </span>
+                <% } %>
+              </td>
+              <td class="text-end">
+                <div class="d-inline-flex gap-1">
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-primary"
+                    data-bs-toggle="modal"
+                    data-bs-target="#editLevelModal-<%= item.id %>"
+                  >
+                    <i class="bi bi-pencil-square me-1"></i><%= isEn ? 'Edit' : 'Ubah' %>
+                  </button>
+
+                  <% if (item.is_active) { %>
+                    <form
+                      action="/admin/master/competition-levels/<%= item.id %>/deactivate"
+                      method="POST"
+                      class="d-inline"
+                      onsubmit="return confirm('<%= isEn ? 'Deactivate this competition level?' : 'Nonaktifkan tingkat kompetisi ini?' %>');"
+                    >
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                      <button type="submit" class="btn btn-sm btn-outline-danger">
+                        <i class="bi bi-slash-circle me-1"></i><%= isEn ? 'Deactivate' : 'Nonaktifkan' %>
+                      </button>
+                    </form>
+                  <% } %>
+                </div>
+              </td>
+            </tr>
+
+            <div class="modal fade" id="editLevelModal-<%= item.id %>" tabindex="-1" aria-hidden="true">
+              <div class="modal-dialog">
+                <form action="/admin/master/competition-levels/<%= item.id %>/update" method="POST" class="modal-content">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <div class="modal-header">
+                    <h3 class="modal-title h6 fw-bold">
+                      <%= isEn ? 'Edit Competition Level' : 'Ubah Tingkat Kompetisi' %> #<%= item.id %>
+                    </h3>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                  </div>
+                  <div class="modal-body">
+                    <div class="mb-3">
+                      <label class="form-label small fw-semibold"><%= isEn ? 'Code (Immutable)' : 'Kode (Tetap)' %></label>
+                      <input type="text" class="form-control" value="<%= item.code %>" disabled />
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label small fw-semibold"><%= isEn ? 'Indonesian Name' : 'Nama (Indonesia)' %></label>
+                      <input type="text" name="name_id" class="form-control" maxlength="100" required value="<%= item.name_id %>" />
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label small fw-semibold"><%= isEn ? 'English Name' : 'Nama (Inggris)' %></label>
+                      <input type="text" name="name_en" class="form-control" maxlength="100" required value="<%= item.name_en %>" />
+                    </div>
+                    <div class="mb-0">
+                      <label class="form-label small fw-semibold"><%= isEn ? 'Status' : 'Status' %></label>
+                      <select name="is_active" class="form-select">
+                        <option value="1" <%= item.is_active ? 'selected' : '' %>><%= isEn ? 'Active' : 'Aktif' %></option>
+                        <option value="0" <%= !item.is_active ? 'selected' : '' %>><%= isEn ? 'Inactive' : 'Nonaktif' %></option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal"><%= t.cancel %></button>
+                    <button type="submit" class="btn btn-sm btn-primary fw-semibold"><%= t.saveChanges %></button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          <% }) %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+
+  <% if (pagination.totalPages > 1) { %>
+    <div class="card-footer bg-white border-top d-flex justify-content-center align-items-center gap-2 py-3">
+      <% if (pagination.page > 1) { %>
+        <a class="btn btn-sm btn-outline-secondary" href="/admin/master/competition-levels?page=<%= pagination.page - 1 %>">&laquo; <%= t.prevPage %></a>
+      <% } else { %>
+        <span class="btn btn-sm btn-outline-secondary disabled">&laquo; <%= t.prevPage %></span>
+      <% } %>
+
+      <% for (let p = 1; p <= pagination.totalPages; p++) { %>
+        <a
+          class="btn btn-sm <%= p === pagination.page ? 'btn-primary fw-bold' : 'btn-outline-secondary' %>"
+          href="/admin/master/competition-levels?page=<%= p %>"
+        >
+          <%= p %>
+        </a>
+      <% } %>
+
+      <% if (pagination.page < pagination.totalPages) { %>
+        <a class="btn btn-sm btn-outline-secondary" href="/admin/master/competition-levels?page=<%= pagination.page + 1 %>"><%= t.nextPage %> &raquo;</a>
+      <% } else { %>
+        <span class="btn btn-sm btn-outline-secondary disabled"><%= t.nextPage %> &raquo;</span>
+      <% } %>
+    </div>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>

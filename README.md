@@ -93,3 +93,46 @@ Halaman berikut **memang sengaja masih kosong** karena merupakan bagian modul An
 * `requireAuth` & `requireRole('mahasiswa' | 'admin')` untuk pembatasan akses rute.
 * `csrfProtection` otomatis aktif pada form non-multipart (wajib sertakan `<input type="hidden" name="_csrf" value="<%= csrfToken %>" />` pada setiap form `POST`).
 * `uploadEvidenceDocument('evidence_file')` tersedia untuk unggahan bukti PDF/JPG/PNG maks. 5 MB ke `storage/uploads/`.
+
+---
+
+## Update Branch `feat/admin-portofolio-notifikasi` (Anggota 3)
+
+Branch ini mengimplementasikan seluruh **5 modul kode Anggota 3 (27 route)** sesuai kontrak `PLAN.md` dan `schema.sql`:
+
+1. **Dashboard Admin (`src/modules/admin-dashboard/`):** `GET /admin/dashboard` (statistik mahasiswa aktif, portofolio publik, status verifikasi prestasi, prestasi per kategori, dan mahasiswa per program studi; tanpa grafik tahunan).
+2. **Master Data Admin (`src/modules/admin-master-data/`):** 12 route CRUD + deaktivasi (`is_active = FALSE`, tanpa `DELETE`) untuk Program Studi, Kategori Prestasi, dan Tingkat Kompetisi.
+3. **Verifikasi Prestasi Admin (`src/modules/admin-verification/`):** 7 route untuk antrean review (`pending`/`verified`/`rejected`), detail prestasi, akses dokumen bukti privat dari `storage/uploads/`, verifikasi (wajib lolos validasi minimal 1 dokumen aktif & file fisik valid di disk dengan magic bytes), penolakan (wajib alasan), koreksi data admin, dan pembuatan notifikasi otomatis dalam transaksi SQL UTC.
+4. **Notifikasi Mahasiswa (`src/modules/notifications/`):** 3 route (`/me/notifications`, tandai 1 dibaca, tandai semua dibaca) dengan pengecekan kepemilikan melalui `achievements.student_user_id`.
+5. **Portofolio Publik & Ekspor PDF (`src/modules/portfolios/`):** 4 route publik (`/portfolios`, `/portfolio/:publicId`, `/portfolio/:publicId/photo`, `/portfolio/:publicId/pdf`) dengan aturan privasi ketat (tanpa NIM, email, maupun dokumen bukti; organisasi & pelatihan dilabeli *Diajukan Mahasiswa / Student-Submitted*).
+
+### Catatan Perubahan Terkait `AI_RULES.md` & Koordinasi Tim
+
+Agar fitur dapat dijalankan dan diuji secara lokal tanpa melanggar batas dependency dan skema, berikut rincian hal yang diubah serta poin yang perlu dikonfirmasi saat integrasi/merge dengan Anggota 1 & Anggota 2:
+
+1. **File bersama milik Anggota 1 yang diubah sementara di branch ini:**
+   - `src/app.js`: me-require dan me-mount 5 router Anggota 3 serta mendelegasikan `GET /` ke `portfoliosController.showHome` (ditandai komentar `Anggota 3`).
+   - `src/views/partials/navbar.ejs`: menambahkan link sidebar ke `/portfolios` serta link & highlight menu admin (`/admin/dashboard`, `/admin/achievements`, `/admin/master/*`) dengan label bilingual langsung di template agar tidak mengubah `src/shared/i18n.js`.
+   - `README.md`: menambahkan dokumentasi update branch ini.
+   - **Tindak lanjut:** koordinasikan diff `src/app.js` dan `src/views/partials/navbar.ejs` dengan Anggota 1 sebelum merge ke branch utama.
+
+2. **Integrasi Opsi 2 (`GET /` dan `GET /portfolios`):**
+   - Query direktori portofolio sepanjang ~130 baris yang sebelumnya ditulis inline di `src/app.js` dipindahkan ke `src/modules/portfolios/portfolios.service.js` agar `GET /` dan `GET /portfolios` memakai satu sumber logika yang sama (tampilan `src/views/home.ejs` milik Anggota 1 tetap dipertahankan).
+   - Sekaligus memperbaiki dua bug pada implementasi `GET /` sebelumnya: typo `\%` pada pencarian kata kunci (`q`) dan filter `category` + `year` yang kini dievaluasi bersamaan dalam satu subquery `EXISTS`.
+
+3. **Interpretasi filter `program` saja di `/portfolios` (Pilihan B):**
+   - Sesuai kesepakatan sementara di branch ini, jika pengunjung **hanya** memilih filter `program` (tanpa memilih `category` maupun `year`), seluruh portofolio publik aktif pada program studi tersebut ditampilkan (konsisten dengan perilaku `GET /`). Jika `category` dan/atau `year` dipilih, portofolio wajib memiliki minimal 1 prestasi aktif, publik, dan terverifikasi yang memenuhi seluruh filter secara bersamaan.
+   - **Tindak lanjut:** konfirmasikan ke tim apakah saat merge tetap memakai perilaku ini atau memperketat ke interpretasi literal `PLAN.md` bagian 8 (mewajibkan minimal 1 prestasi terverifikasi bahkan saat hanya filter `program` yang diisi).
+
+4. **Ekspor PDF tanpa menambah package baru (`package.json` & `package-lock.json` tidak disentuh):**
+   - Mematuhi `AI_RULES.md` yang melarang menambah dependency baru tanpa persetujuan tim, ekspor `/portfolio/:publicId/pdf` saat ini menggunakan generator PDF 1.4 murni berbasis Node.js (`src/modules/portfolios/portfolio-pdf.js`).
+   - **Tindak lanjut:** apabila tim menyetujui penambahan `pdfkit` di `package.json`, cukup ganti implementasi di `src/modules/portfolios/portfolio-pdf.js` tanpa mengubah route maupun controller.
+
+5. **File yang dijaga tetap tidak diubah:**
+   - `package.json`, `package-lock.json`, `schema.sql`, `src/shared/i18n.js`, `src/middleware/*`, `src/views/home.ejs`, serta seluruh modul milik Anggota 1 (`auth`, `profile`, `language`).
+
+### Menjalankan Tes Otomatis Anggota 3
+
+```powershell
+node --test tests/admin-dashboard/admin-dashboard.test.js tests/admin-master-data/admin-master-data.test.js tests/admin-verification/admin-verification.test.js tests/notifications/notifications.test.js tests/portfolios/portfolios.test.js
+```

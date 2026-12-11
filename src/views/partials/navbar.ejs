@@ -74,6 +74,11 @@
           <i class="bi bi-house-door-fill"></i>
           <span><%= t.publicHome %></span>
         </a>
+        <!-- Menu Anggota 3 (koordinasikan dengan Anggota 1 saat integrasi) -->
+        <a href="/portfolios" class="sidebar-nav-link <%= currentPath.startsWith('/portfolios') || currentPath.startsWith('/portfolio/') ? 'active' : '' %>">
+          <i class="bi bi-collection"></i>
+          <span><%= lang === 'en' ? 'Portfolio Directory' : 'Direktori Portofolio' %></span>
+        </a>
 
         <% if (currentUser && currentUser.role === 'mahasiswa') { %>
           <a href="/me/profile" class="sidebar-nav-link <%= currentPath.startsWith('/me/profile') ? 'active' : '' %>">
@@ -93,13 +98,26 @@
             <span><%= t.trainings %></span>
           </a>
         <% } else if (currentUser && currentUser.role === 'admin') { %>
-          <a href="/admin/dashboard" class="sidebar-nav-link">
+          <!-- Menu Anggota 3 (koordinasikan dengan Anggota 1 saat integrasi) -->
+          <a href="/admin/dashboard" class="sidebar-nav-link <%= currentPath === '/admin/dashboard' ? 'active' : '' %>">
             <i class="bi bi-speedometer2"></i>
-            <span>Dashboard Admin</span>
+            <span><%= lang === 'en' ? 'Admin Dashboard' : 'Dashboard Admin' %></span>
           </a>
-          <a href="/admin/achievements" class="sidebar-nav-link">
+          <a href="/admin/achievements" class="sidebar-nav-link <%= currentPath.startsWith('/admin/achievements') ? 'active' : '' %>">
             <i class="bi bi-check2-square"></i>
-            <span>Verifikasi Prestasi</span>
+            <span><%= lang === 'en' ? 'Verify Achievements' : 'Verifikasi Prestasi' %></span>
+          </a>
+          <a href="/admin/master/study-programs" class="sidebar-nav-link <%= currentPath.startsWith('/admin/master/study-programs') ? 'active' : '' %>">
+            <i class="bi bi-mortarboard"></i>
+            <span><%= lang === 'en' ? 'Study Programs' : 'Master Prodi' %></span>
+          </a>
+          <a href="/admin/master/achievement-categories" class="sidebar-nav-link <%= currentPath.startsWith('/admin/master/achievement-categories') ? 'active' : '' %>">
+            <i class="bi bi-tags"></i>
+            <span><%= lang === 'en' ? 'Achievement Categories' : 'Master Kategori' %></span>
+          </a>
+          <a href="/admin/master/competition-levels" class="sidebar-nav-link <%= currentPath.startsWith('/admin/master/competition-levels') ? 'active' : '' %>">
+            <i class="bi bi-award"></i>
+            <span><%= lang === 'en' ? 'Competition Levels' : 'Master Tingkat Lomba' %></span>
           </a>
         <% } else { %>
           <div class="mt-3 p-3 rounded-3" style="background: rgba(255,255,255,0.04);">

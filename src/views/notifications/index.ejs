@@ -1,0 +1,142 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<% const isEn = lang === 'en'; %>
+
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">
+      <i class="bi bi-bell-fill text-primary me-2"></i>
+      <%= isEn ? 'Verification Notifications' : 'Notifikasi Verifikasi' %>
+    </h1>
+    <p class="text-muted small mb-0">
+      <%= isEn
+        ? 'Updates from faculty administrators regarding your achievement submissions.'
+        : 'Pembaruan dari admin fakultas terkait hasil verifikasi pengajuan prestasi Anda.' %>
+    </p>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <span class="badge <%= unreadCount > 0 ? 'bg-danger' : 'bg-secondary' %> px-3 py-2">
+      <%= unreadCount %> <%= isEn ? 'unread' : 'belum dibaca' %>
+    </span>
+    <% if (unreadCount > 0) { %>
+      <form action="/me/notifications/read-all" method="POST" class="d-inline">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <button type="submit" class="btn btn-sm btn-outline-primary fw-semibold">
+          <i class="bi bi-check2-all me-1"></i>
+          <%= isEn ? 'Mark All as Read' : 'Tandai Semua Dibaca' %>
+        </button>
+      </form>
+    <% } %>
+  </div>
+</div>
+
+<% if (items.length === 0) { %>
+  <div class="card border-0 shadow-sm">
+    <div class="card-body text-center py-5">
+      <i class="bi bi-bell-slash fs-1 text-muted d-block mb-2"></i>
+      <h2 class="h6 fw-bold"><%= isEn ? 'No Notifications Yet' : 'Belum Ada Notifikasi' %></h2>
+      <p class="text-muted small mb-0">
+        <%= isEn
+          ? 'Notifications will appear here when an administrator verifies or rejects one of your achievements.'
+          : 'Notifikasi akan muncul di sini setelah admin memverifikasi atau menolak pengajuan prestasi Anda.' %>
+      </p>
+    </div>
+  </div>
+<% } else { %>
+  <div class="d-flex flex-column gap-2">
+    <% items.forEach((item) => { %>
+      <% const isUnread = !item.read_at; %>
+      <% const isVerified = item.notification_type === 'achievement_verified'; %>
+      <div class="card border-0 shadow-sm <%= isUnread ? 'border-start border-4 border-primary' : '' %>">
+        <div class="card-body d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+          <div class="d-flex align-items-start gap-3">
+            <div class="mt-1">
+              <% if (isVerified) { %>
+                <span class="badge rounded-pill bg-success-subtle text-success p-2">
+                  <i class="bi bi-patch-check-fill fs-5"></i>
+                </span>
+              <% } else { %>
+                <span class="badge rounded-pill bg-danger-subtle text-danger p-2">
+                  <i class="bi bi-x-circle-fill fs-5"></i>
+                </span>
+              <% } %>
+            </div>
+            <div>
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <span class="fw-bold text-dark"><%= item.achievement_title_snapshot %></span>
+                <% if (isVerified) { %>
+                  <span class="badge bg-success"><%= isEn ? 'Verified' : 'Diverifikasi' %></span>
+                <% } else { %>
+                  <span class="badge bg-danger"><%= isEn ? 'Rejected' : 'Ditolak' %></span>
+                <% } %>
+                <% if (isUnread) { %>
+                  <span class="badge bg-primary"><%= isEn ? 'New' : 'Baru' %></span>
+                <% } %>
+              </div>
+              <p class="small text-muted mb-1">
+                <% if (isVerified) { %>
+                  <%= isEn
+                    ? 'Your achievement submission has been verified by a faculty administrator.'
+                    : 'Pengajuan prestasi Anda telah diverifikasi oleh admin fakultas.' %>
+                <% } else { %>
+                  <%= isEn
+                    ? 'Your achievement submission was rejected.'
+                    : 'Pengajuan prestasi Anda ditolak.' %>
+                  <% if (item.rejection_reason) { %>
+                    <span class="text-danger fw-semibold">
+                      <%= isEn ? 'Reason:' : 'Alasan:' %> <%= item.rejection_reason %>
+                    </span>
+                  <% } %>
+                <% } %>
+              </p>
+              <div class="text-muted" style="font-size: 0.78rem;">
+                <i class="bi bi-clock me-1"></i>
+                <%= new Date(item.created_at).toISOString().replace('T', ' ').slice(0, 19) %> UTC
+                <% if (!isUnread) { %>
+                  &bull; <%= isEn ? 'Read' : 'Sudah dibaca' %>
+                <% } %>
+              </div>
+            </div>
+          </div>
+
+          <% if (isUnread) { %>
+            <form action="/me/notifications/<%= item.id %>/read" method="POST" class="flex-shrink-0">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+              <input type="hidden" name="page" value="<%= pagination.page %>" />
+              <button type="submit" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-check2 me-1"></i><%= isEn ? 'Mark as Read' : 'Tandai Dibaca' %>
+              </button>
+            </form>
+          <% } %>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+
+  <% if (pagination.totalPages > 1) { %>
+    <nav class="d-flex justify-content-center align-items-center gap-2 mt-4">
+      <% if (pagination.page > 1) { %>
+        <a class="btn btn-sm btn-outline-secondary" href="/me/notifications?page=<%= pagination.page - 1 %>">&laquo; <%= t.prevPage %></a>
+      <% } else { %>
+        <span class="btn btn-sm btn-outline-secondary disabled">&laquo; <%= t.prevPage %></span>
+      <% } %>
+
+      <% for (let p = 1; p <= pagination.totalPages; p++) { %>
+        <a
+          class="btn btn-sm <%= p === pagination.page ? 'btn-primary fw-bold' : 'btn-outline-secondary' %>"
+          href="/me/notifications?page=<%= p %>"
+        >
+          <%= p %>
+        </a>
+      <% } %>
+
+      <% if (pagination.page < pagination.totalPages) { %>
+        <a class="btn btn-sm btn-outline-secondary" href="/me/notifications?page=<%= pagination.page + 1 %>"><%= t.nextPage %> &raquo;</a>
+      <% } else { %>
+        <span class="btn btn-sm btn-outline-secondary disabled"><%= t.nextPage %> &raquo;</span>
+      <% } %>
+    </nav>
+  <% } %>
+<% } %>
+
+<%- include('../partials/footer') %>

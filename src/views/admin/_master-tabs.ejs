@@ -1,0 +1,43 @@
+<% const isEn = lang === 'en'; %>
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-3">
+  <div>
+    <h1 class="h3 fw-bold mb-1"><%= title %></h1>
+    <p class="text-muted small mb-0">
+      <%= isEn
+        ? 'Manage FST master data. Referenced records are deactivated rather than permanently deleted.'
+        : 'Kelola data master FST. Data yang sudah digunakan dinonaktifkan (tidak dihapus permanen).' %>
+    </p>
+  </div>
+  <div>
+    <a href="/admin/dashboard" class="btn btn-sm btn-outline-secondary">
+      <i class="bi bi-arrow-left me-1"></i><%= isEn ? 'Back to Dashboard' : 'Kembali ke Dashboard' %>
+    </a>
+  </div>
+</div>
+
+<ul class="nav nav-pills gap-2 mb-4">
+  <li class="nav-item">
+    <a
+      class="nav-link <%= activeTab === 'programs' ? 'active' : 'bg-white border text-dark' %>"
+      href="/admin/master/study-programs"
+    >
+      <i class="bi bi-mortarboard me-1"></i><%= isEn ? 'Study Programs' : 'Program Studi' %>
+    </a>
+  </li>
+  <li class="nav-item">
+    <a
+      class="nav-link <%= activeTab === 'categories' ? 'active' : 'bg-white border text-dark' %>"
+      href="/admin/master/achievement-categories"
+    >
+      <i class="bi bi-tags me-1"></i><%= isEn ? 'Achievement Categories' : 'Kategori Prestasi' %>
+    </a>
+  </li>
+  <li class="nav-item">
+    <a
+      class="nav-link <%= activeTab === 'levels' ? 'active' : 'bg-white border text-dark' %>"
+      href="/admin/master/competition-levels"
+    >
+      <i class="bi bi-award me-1"></i><%= isEn ? 'Competition Levels' : 'Tingkat Kompetisi' %>
+    </a>
+  </li>
+</ul>

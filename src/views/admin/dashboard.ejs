@@ -1,0 +1,228 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<% const isEn = lang === 'en'; %>
+
+<section class="hero-banner-fst shadow-sm mb-4">
+  <div class="row align-items-center g-3">
+    <div class="col-lg-7">
+      <div class="hero-eyebrow mb-1">
+        <%= isEn ? 'FACULTY ADMINISTRATOR PANEL' : 'PANEL ADMINISTRATOR FAKULTAS' %>
+      </div>
+      <h1 class="h2 fw-bold mb-2"><%= isEn ? 'Admin Dashboard & Statistics' : 'Dashboard & Statistik Admin' %></h1>
+      <p class="text-white-75 mb-0">
+        <%= isEn
+          ? 'Monitor active FST students, public portfolio readiness, and achievement verification counts by category.'
+          : 'Pantau jumlah mahasiswa aktif FST, kesiapan portofolio publik, serta statistik verifikasi prestasi per kategori.' %>
+      </p>
+    </div>
+    <div class="col-lg-5 d-flex flex-wrap justify-content-lg-end gap-2">
+      <a href="/admin/achievements" class="btn hero-cta-btn px-3 py-2">
+        <i class="bi bi-check2-square me-1"></i>
+        <%= isEn ? 'Review Queue' : 'Antrean Verifikasi' %>
+      </a>
+      <a href="/admin/master/study-programs" class="btn btn-outline-light px-3 py-2">
+        <i class="bi bi-database-gear me-1"></i>
+        <%= isEn ? 'Master Data' : 'Kelola Master Data' %>
+      </a>
+    </div>
+  </div>
+</section>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <span class="text-muted small fw-semibold"><%= isEn ? 'Active Students' : 'Mahasiswa Aktif' %></span>
+          <span class="badge bg-primary bg-opacity-10 text-primary"><i class="bi bi-people-fill"></i></span>
+        </div>
+        <div class="fs-2 fw-bold text-dark"><%= studentStats.activeStudents %></div>
+        <div class="small text-muted mt-1">
+          <%= studentStats.publicPortfolios %> <%= isEn ? 'public portfolios' : 'portofolio publik' %>
+          &bull; <%= studentStats.totalStudents %> <%= isEn ? 'registered' : 'terdaftar' %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <span class="text-muted small fw-semibold"><%= isEn ? 'Verified Achievements' : 'Prestasi Terverifikasi' %></span>
+          <span class="badge bg-success bg-opacity-10 text-success"><i class="bi bi-patch-check-fill"></i></span>
+        </div>
+        <div class="fs-2 fw-bold text-success"><%= achievementStats.verifiedCount %></div>
+        <div class="small text-muted mt-1">
+          <%= isEn ? 'Out of' : 'Dari total' %> <%= achievementStats.totalActive %> <%= isEn ? 'active records' : 'prestasi aktif' %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <span class="text-muted small fw-semibold"><%= isEn ? 'Pending Review' : 'Menunggu Verifikasi' %></span>
+          <span class="badge bg-warning bg-opacity-25 text-dark"><i class="bi bi-hourglass-split"></i></span>
+        </div>
+        <div class="fs-2 fw-bold text-warning-emphasis"><%= achievementStats.pendingCount %></div>
+        <div class="small text-muted mt-1">
+          <a href="/admin/achievements?status=pending" class="text-decoration-none">
+            <%= isEn ? 'Open review queue' : 'Buka antrean verifikasi' %> &rarr;
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <span class="text-muted small fw-semibold"><%= isEn ? 'Rejected Submissions' : 'Prestasi Ditolak' %></span>
+          <span class="badge bg-danger bg-opacity-10 text-danger"><i class="bi bi-x-circle-fill"></i></span>
+        </div>
+        <div class="fs-2 fw-bold text-danger"><%= achievementStats.rejectedCount %></div>
+        <div class="small text-muted mt-1">
+          <a href="/admin/achievements?status=rejected" class="text-decoration-none text-danger">
+            <%= isEn ? 'View rejected records' : 'Lihat daftar ditolak' %> &rarr;
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white border-bottom py-3 d-flex align-items-center justify-content-between">
+        <h2 class="h6 fw-bold mb-0">
+          <i class="bi bi-bar-chart-steps text-primary me-2"></i>
+          <%= isEn ? 'Achievements by Category' : 'Statistik Prestasi per Kategori' %>
+        </h2>
+        <a href="/admin/master/achievement-categories" class="btn btn-sm btn-outline-primary">
+          <%= isEn ? 'Manage Categories' : 'Kelola Kategori' %>
+        </a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+          <thead class="table-light">
+            <tr>
+              <th><%= isEn ? 'Category' : 'Kategori' %></th>
+              <th><%= isEn ? 'Code' : 'Kode' %></th>
+              <th><%= isEn ? 'Status' : 'Status' %></th>
+              <th class="text-center"><%= isEn ? 'Verified' : 'Terverifikasi' %></th>
+              <th class="text-center"><%= isEn ? 'Pending' : 'Pending' %></th>
+              <th class="text-center"><%= isEn ? 'Rejected' : 'Ditolak' %></th>
+              <th class="text-end"><%= isEn ? 'Total' : 'Total' %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (categoryStats.length === 0) { %>
+              <tr>
+                <td colspan="7" class="text-center text-muted py-4">
+                  <%= isEn ? 'No achievement categories found.' : 'Belum ada data kategori prestasi.' %>
+                </td>
+              </tr>
+            <% } else { %>
+              <% categoryStats.forEach((cat) => { %>
+                <tr>
+                  <td class="fw-semibold"><%= isEn ? cat.name_en : cat.name_id %></td>
+                  <td><code><%= cat.code %></code></td>
+                  <td>
+                    <% if (cat.is_active) { %>
+                      <span class="badge bg-success-subtle text-success border border-success-subtle">
+                        <%= isEn ? 'Active' : 'Aktif' %>
+                      </span>
+                    <% } else { %>
+                      <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">
+                        <%= isEn ? 'Inactive' : 'Nonaktif' %>
+                      </span>
+                    <% } %>
+                  </td>
+                  <td class="text-center text-success fw-semibold"><%= Number(cat.verified_count) || 0 %></td>
+                  <td class="text-center text-warning-emphasis fw-semibold"><%= Number(cat.pending_count) || 0 %></td>
+                  <td class="text-center text-danger fw-semibold"><%= Number(cat.rejected_count) || 0 %></td>
+                  <td class="text-end fw-bold"><%= Number(cat.total_count) || 0 %></td>
+                </tr>
+              <% }) %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white border-bottom py-3 d-flex align-items-center justify-content-between">
+        <h2 class="h6 fw-bold mb-0">
+          <i class="bi bi-mortarboard-fill text-primary me-2"></i>
+          <%= isEn ? 'Students by Study Program' : 'Mahasiswa per Program Studi' %>
+        </h2>
+        <a href="/admin/master/study-programs" class="btn btn-sm btn-outline-primary">
+          <%= isEn ? 'Manage Programs' : 'Kelola Prodi' %>
+        </a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+          <thead class="table-light">
+            <tr>
+              <th><%= isEn ? 'Study Program' : 'Program Studi' %></th>
+              <th><%= isEn ? 'Status' : 'Status' %></th>
+              <th class="text-end"><%= isEn ? 'Active Students' : 'Mahasiswa Aktif' %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (programStats.length === 0) { %>
+              <tr>
+                <td colspan="3" class="text-center text-muted py-4">
+                  <%= isEn ? 'No study programs found.' : 'Belum ada data program studi.' %>
+                </td>
+              </tr>
+            <% } else { %>
+              <% programStats.forEach((prog) => { %>
+                <tr>
+                  <td class="fw-semibold"><%= prog.name %></td>
+                  <td>
+                    <% if (prog.is_active) { %>
+                      <span class="badge bg-success-subtle text-success border border-success-subtle">
+                        <%= isEn ? 'Active' : 'Aktif' %>
+                      </span>
+                    <% } else { %>
+                      <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">
+                        <%= isEn ? 'Inactive' : 'Nonaktif' %>
+                      </span>
+                    <% } %>
+                  </td>
+                  <td class="text-end fw-bold"><%= Number(prog.student_count) || 0 %></td>
+                </tr>
+              <% }) %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+      <div class="card-footer bg-white border-top py-3">
+        <div class="small text-muted mb-2 fw-semibold">
+          <%= isEn ? 'Quick Master Data Links' : 'Pintasan Data Master' %>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="/admin/master/study-programs" class="btn btn-sm btn-light border">
+            <%= isEn ? 'Study Programs' : 'Program Studi' %>
+          </a>
+          <a href="/admin/master/achievement-categories" class="btn btn-sm btn-light border">
+            <%= isEn ? 'Achievement Categories' : 'Kategori Prestasi' %>
+          </a>
+          <a href="/admin/master/competition-levels" class="btn btn-sm btn-light border">
+            <%= isEn ? 'Competition Levels' : 'Tingkat Kompetisi' %>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
