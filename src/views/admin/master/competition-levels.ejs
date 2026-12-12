@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tingkat Kompetisi</title></head>
+<body>
+  <main>
+    <p><a href="/admin/dashboard">Dashboard admin</a></p>
+    <h1>Tingkat Kompetisi</h1>
+    <% if (created || updated || deactivated) { %><p role="status">Perubahan berhasil disimpan.</p><% } %>
+    <section>
+      <h2>Tambah tingkat kompetisi</h2>
+      <form method="post" action="/admin/master/competition-levels">
+        <input type="hidden" name="_csrf" value="<%= typeof csrfToken === 'string' ? csrfToken : '' %>">
+        <label>Kode stabil <input name="code" pattern="[a-z][a-z0-9_]{1,39}" maxlength="40" required></label>
+        <label>Nama Indonesia <input name="name_id" maxlength="100" required></label>
+        <label>Nama Inggris <input name="name_en" maxlength="100" required></label>
+        <button type="submit">Tambah</button>
+      </form>
+    </section>
+    <section>
+      <h2>Daftar tingkat</h2>
+      <table>
+        <thead><tr><th scope="col">Kode</th><th scope="col">Nama</th><th scope="col">Status</th><th scope="col">Aksi</th></tr></thead>
+        <tbody>
+          <% for (const record of records) { %>
+            <tr>
+              <td><code><%= record.code %></code></td>
+              <td><form method="post" action="/admin/master/competition-levels/<%= record.id %>/update">
+                <input type="hidden" name="_csrf" value="<%= typeof csrfToken === 'string' ? csrfToken : '' %>">
+                <label>Indonesia <input name="name_id" maxlength="100" value="<%= record.name_id %>" required></label>
+                <label>Inggris <input name="name_en" maxlength="100" value="<%= record.name_en %>" required></label>
+                <button type="submit">Simpan nama</button>
+              </form></td>
+              <td><%= record.is_active ? 'Aktif' : 'Nonaktif' %></td>
+              <td>
+                <% if (record.is_active) { %>
+                  <form method="post" action="/admin/master/competition-levels/<%= record.id %>/deactivate">
+                    <input type="hidden" name="_csrf" value="<%= typeof csrfToken === 'string' ? csrfToken : '' %>">
+                    <button type="submit">Nonaktifkan</button>
+                  </form>
+                <% } %>
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>

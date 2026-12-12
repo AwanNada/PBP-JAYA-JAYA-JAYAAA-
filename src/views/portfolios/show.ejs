@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Portofolio <%= profile.full_name %></title></head>
+<body>
+  <main>
+    <p><a href="/portfolios">Kembali ke direktori</a></p>
+    <h1><%= profile.full_name %></h1>
+    <p>Fakultas Sains dan Teknologi · <%= profile.program_name %></p>
+    <% if (hasPhoto) { %><img src="/portfolio/<%= profile.public_id %>/photo" alt="Foto profil <%= profile.full_name %>" width="180"><% } %>
+    <% if (profile.bio) { %><section><h2>Tentang</h2><p><%= profile.bio %></p></section><% } %>
+    <p><a href="/portfolio/<%= profile.public_id %>/pdf">Unduh portofolio PDF</a></p>
+
+    <section>
+      <h2>Prestasi terverifikasi</h2>
+      <% if (!achievements.length) { %><p>Belum ada prestasi publik.</p><% } %>
+      <ul>
+        <% for (const item of achievements) { %>
+          <li>
+            <h3><%= item.title %></h3>
+            <p><%= item.category_name %> · <%= item.achievement_year %></p>
+            <p>Penyelenggara: <%= item.organizer %></p>
+            <% if (item.competition_level_name) { %><p>Tingkat: <%= item.competition_level_name %></p><% } %>
+            <% if (item.rank_or_award) { %><p>Penghargaan: <%= item.rank_or_award %></p><% } %>
+            <% if (item.description) { %><p><%= item.description %></p><% } %>
+          </li>
+        <% } %>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Pengalaman organisasi</h2>
+      <p>Informasi ini dikirim oleh mahasiswa dan tidak diverifikasi oleh administrator.</p>
+      <% if (!organizations.length) { %><p>Belum ada pengalaman organisasi publik.</p><% } %>
+      <ul>
+        <% for (const item of organizations) { %>
+          <li>
+            <h3><%= item.position %> · <%= item.organization_name %></h3>
+            <p><%= item.start_date %><%= item.end_date ? ` sampai ${item.end_date}` : ' sampai sekarang' %></p>
+            <% if (item.description) { %><p><%= item.description %></p><% } %>
+          </li>
+        <% } %>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Pelatihan dan seminar</h2>
+      <p>Informasi ini dikirim oleh mahasiswa dan tidak diverifikasi oleh administrator.</p>
+      <% if (!trainings.length) { %><p>Belum ada pelatihan publik.</p><% } %>
+      <ul>
+        <% for (const item of trainings) { %>
+          <li>
+            <h3><%= item.name %></h3>
+            <p>Penyelenggara: <%= item.organizer %></p>
+            <p><%= item.start_date %><%= item.end_date ? ` sampai ${item.end_date}` : '' %></p>
+            <% if (item.description) { %><p><%= item.description %></p><% } %>
+          </li>
+        <% } %>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

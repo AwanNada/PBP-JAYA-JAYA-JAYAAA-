@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Program Studi</title></head>
+<body>
+  <main>
+    <p><a href="/admin/dashboard">Dashboard admin</a></p>
+    <h1>Program Studi</h1>
+    <% if (created || updated || deactivated) { %><p role="status">Perubahan berhasil disimpan.</p><% } %>
+    <section>
+      <h2>Tambah program studi</h2>
+      <form method="post" action="/admin/master/study-programs">
+        <input type="hidden" name="_csrf" value="<%= typeof csrfToken === 'string' ? csrfToken : '' %>">
+        <label>Nama program <input name="name" maxlength="120" required></label>
+        <button type="submit">Tambah</button>
+      </form>
+    </section>
+    <section>
+      <h2>Daftar program studi</h2>
+      <table>
+        <thead><tr><th scope="col">Nama</th><th scope="col">Status</th><th scope="col">Aksi</th></tr></thead>
+        <tbody>
+          <% for (const record of records) { %>
+            <tr>
+              <td><form method="post" action="/admin/master/study-programs/<%= record.id %>/update">
+                <input type="hidden" name="_csrf" value="<%= typeof csrfToken === 'string' ? csrfToken : '' %>">
+                <label>Nama <input name="name" maxlength="120" value="<%= record.name %>" required></label>
+                <button type="submit">Simpan perubahan</button>
+              </form></td>
+              <td><%= record.is_active ? 'Aktif' : 'Nonaktif' %></td>
+              <td>
+                <% if (record.is_active) { %>
+                  <form method="post" action="/admin/master/study-programs/<%= record.id %>/deactivate">
+                    <input type="hidden" name="_csrf" value="<%= typeof csrfToken === 'string' ? csrfToken : '' %>">
+                    <button type="submit">Nonaktifkan</button>
+                  </form>
+                <% } %>
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>

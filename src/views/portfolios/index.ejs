@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Direktori Portofolio</title></head>
+<body>
+  <main>
+    <h1>Direktori Portofolio Mahasiswa FST</h1>
+    <form method="get" action="/portfolios">
+      <label>Program studi
+        <select name="program">
+          <option value="">Semua program</option>
+          <% for (const program of programs) { %>
+            <option value="<%= program.id %>" <%= Number(filters.program) === Number(program.id) ? 'selected' : '' %>><%= program.name %></option>
+          <% } %>
+        </select>
+      </label>
+      <label>Kategori prestasi
+        <select name="category">
+          <option value="">Semua kategori</option>
+          <% for (const category of categories) { %>
+            <option value="<%= category.code %>" <%= filters.category === category.code ? 'selected' : '' %>><%= category.name_id %></option>
+          <% } %>
+        </select>
+      </label>
+      <label>Tahun prestasi <input type="number" name="year" min="1901" max="2155" value="<%= filters.year || '' %>"></label>
+      <button type="submit">Cari</button>
+      <a href="/portfolios">Hapus filter</a>
+    </form>
+    <p><%= total %> portofolio ditemukan.</p>
+    <% if (!items.length) { %><p>Tidak ada portofolio yang sesuai filter.</p><% } %>
+    <ul>
+      <% for (const item of items) { %>
+        <li>
+          <h2><a href="/portfolio/<%= item.public_id %>"><%= item.full_name %></a></h2>
+          <p><%= item.program_name %> · <%= item.public_achievement_count %> prestasi terverifikasi publik</p>
+          <% if (item.bio) { %><p><%= item.bio %></p><% } %>
+        </li>
+      <% } %>
+    </ul>
+    <nav aria-label="Halaman direktori">
+      <% if (page > 1) { %><a href="/portfolios?program=<%= filters.program || '' %>&amp;category=<%= filters.category || '' %>&amp;year=<%= filters.year || '' %>&amp;page=<%= page - 1 %>">Sebelumnya</a><% } %>
+      <span>Halaman <%= page %> dari <%= pageCount %></span>
+      <% if (page < pageCount) { %><a href="/portfolios?program=<%= filters.program || '' %>&amp;category=<%= filters.category || '' %>&amp;year=<%= filters.year || '' %>&amp;page=<%= page + 1 %>">Berikutnya</a><% } %>
+    </nav>
+  </main>
+</body>
+</html>

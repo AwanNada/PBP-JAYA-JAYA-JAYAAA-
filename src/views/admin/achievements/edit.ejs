@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Koreksi Prestasi</title></head>
+<body>
+  <main>
+    <p><a href="/admin/achievements/<%= achievement.id %>">Kembali ke detail</a></p>
+    <h1>Koreksi Prestasi</h1>
+    <p>Status saat ini: <%= achievement.verification_status %>. Status akan dipertahankan.</p>
+    <form method="post" action="/admin/achievements/<%= achievement.id %>/update">
+      <input type="hidden" name="_csrf" value="<%= typeof csrfToken === 'string' ? csrfToken : '' %>">
+      <label>Judul <input name="title" maxlength="200" value="<%= achievement.title %>" required></label>
+      <label>Deskripsi <textarea name="description" maxlength="65535"><%= achievement.description || '' %></textarea></label>
+      <label>Kategori
+        <select name="category_id" required>
+          <% for (const category of categories) { %>
+            <option value="<%= category.id %>" <%= Number(achievement.category_id) === Number(category.id) ? 'selected' : '' %>><%= category.name_id %></option>
+          <% } %>
+        </select>
+      </label>
+      <label>Tingkat kompetisi
+        <select name="competition_level_id">
+          <option value="">Tidak berlaku</option>
+          <% for (const level of levels) { %>
+            <option value="<%= level.id %>" <%= Number(achievement.competition_level_id) === Number(level.id) ? 'selected' : '' %>><%= level.name_id %></option>
+          <% } %>
+        </select>
+      </label>
+      <label>Penyelenggara <input name="organizer" maxlength="150" value="<%= achievement.organizer %>" required></label>
+      <label>Tahun <input type="number" name="achievement_year" min="1901" max="2155" value="<%= achievement.achievement_year %>" required></label>
+      <label>Tanggal kegiatan <input type="date" name="event_date" value="<%= achievement.event_date_iso || '' %>"></label>
+      <label>Penghargaan <input name="rank_or_award" maxlength="120" value="<%= achievement.rank_or_award || '' %>"></label>
+      <label><input type="checkbox" name="is_public" value="1" <%= achievement.is_public ? 'checked' : '' %>> Diizinkan tampil pada portofolio publik</label>
+      <button type="submit">Simpan koreksi</button>
+    </form>
+  </main>
+</body>
+</html>

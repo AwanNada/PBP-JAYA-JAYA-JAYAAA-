@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Detail Prestasi</title></head>
+<body>
+  <main>
+    <p><a href="/admin/achievements">Kembali ke antrean</a></p>
+    <h1><%= achievement.title %></h1>
+    <% if (updated) { %><p role="status">Perubahan berhasil disimpan.</p><% } %>
+    <dl>
+      <dt>Mahasiswa</dt><dd><%= achievement.full_name %></dd>
+      <dt>NIM (khusus admin)</dt><dd><%= achievement.nim %></dd>
+      <dt>Program studi</dt><dd><%= achievement.program_name %></dd>
+      <dt>Kategori</dt><dd><%= achievement.category_name %></dd>
+      <dt>Tingkat kompetisi</dt><dd><%= achievement.competition_level_name || '—' %></dd>
+      <dt>Penyelenggara</dt><dd><%= achievement.organizer %></dd>
+      <dt>Tahun</dt><dd><%= achievement.achievement_year %></dd>
+      <dt>Tanggal kegiatan</dt><dd><%= achievement.event_date_iso || '—' %></dd>
+      <dt>Penghargaan</dt><dd><%= achievement.rank_or_award || '—' %></dd>
+      <dt>Deskripsi</dt><dd><%= achievement.description || '—' %></dd>
+      <dt>Status</dt><dd><%= achievement.verification_status %></dd>
+      <% if (achievement.rejection_reason) { %><dt>Alasan penolakan</dt><dd><%= achievement.rejection_reason %></dd><% } %>
+    </dl>
+    <p><a href="/admin/achievements/<%= achievement.id %>/edit">Koreksi data prestasi</a></p>
+    <section>
+      <h2>Bukti privat</h2>
+      <% if (!achievement.documents.length) { %><p>Tidak ada bukti aktif.</p><% } %>
+      <ul>
+        <% for (const document of achievement.documents) { %>
+          <li>
+            <a href="/admin/achievements/<%= achievement.id %>/documents/<%= document.id %>"><%= document.original_filename %></a>
+            — <%= document.mime_type %>, <%= document.file_size_bytes %> byte
+            — <%= document.valid ? 'file tersedia dan cocok dengan tipe yang tercatat' : 'file hilang atau tidak valid' %>
+          </li>
+        <% } %>
+      </ul>
+    </section>
+    <% if (achievement.verification_status === 'pending') { %>
+      <section>
+        <h2>Keputusan</h2>
+        <form method="post" action="/admin/achievements/<%= achievement.id %>/verify">
+          <input type="hidden" name="_csrf" value="<%= typeof csrfToken === 'string' ? csrfToken : '' %>">
+          <button type="submit">Verifikasi</button>
+        </form>
+        <form method="post" action="/admin/achievements/<%= achievement.id %>/reject">
+          <input type="hidden" name="_csrf" value="<%= typeof csrfToken === 'string' ? csrfToken : '' %>">
+          <label>Alasan penolakan <textarea name="reason" maxlength="500" required></textarea></label>
+          <button type="submit">Tolak prestasi</button>
+        </form>
+      </section>
+    <% } %>
+  </main>
+</body>
+</html>

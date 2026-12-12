@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tinjau Prestasi</title></head>
+<body>
+  <main>
+    <p><a href="/admin/dashboard">Dashboard admin</a></p>
+    <h1>Tinjau Prestasi</h1>
+    <nav aria-label="Filter status">
+      <a href="/admin/achievements?status=pending">Menunggu</a> |
+      <a href="/admin/achievements?status=verified">Terverifikasi</a> |
+      <a href="/admin/achievements?status=rejected">Ditolak</a>
+    </nav>
+    <p>Menampilkan <%= items.length %> dari <%= total %> prestasi.</p>
+    <% if (!items.length) { %><p>Tidak ada prestasi pada status ini.</p><% } %>
+    <table>
+      <thead><tr><th scope="col">Prestasi</th><th scope="col">Mahasiswa</th><th scope="col">Kategori</th><th scope="col">Tahun</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        <% for (const item of items) { %>
+          <tr>
+            <td><a href="/admin/achievements/<%= item.id %>"><%= item.title %></a></td>
+            <td><%= item.full_name %> (NIM <%= item.nim %>)</td>
+            <td><%= item.category_name %></td>
+            <td><%= item.achievement_year %></td>
+            <td><%= item.verification_status %></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+    <nav aria-label="Halaman">
+      <% if (page > 1) { %><a href="/admin/achievements?status=<%= status %>&amp;page=<%= page - 1 %>">Sebelumnya</a><% } %>
+      <span>Halaman <%= page %> dari <%= pageCount %></span>
+      <% if (page < pageCount) { %><a href="/admin/achievements?status=<%= status %>&amp;page=<%= page + 1 %>">Berikutnya</a><% } %>
+    </nav>
+  </main>
+</body>
+</html>

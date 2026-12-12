@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Notifikasi Prestasi</title></head>
+<body>
+  <main>
+    <h1>Notifikasi</h1>
+    <% if (updated) { %><p role="status">Status baca berhasil diperbarui.</p><% } %>
+    <p>Total notifikasi: <%= total %>.</p>
+    <% if (items.some((item) => !item.read_at)) { %>
+      <form method="post" action="/me/notifications/read-all">
+        <input type="hidden" name="_csrf" value="<%= typeof csrfToken === 'string' ? csrfToken : '' %>">
+        <button type="submit">Tandai semua sudah dibaca</button>
+      </form>
+    <% } %>
+    <% if (!items.length) { %><p>Belum ada notifikasi.</p><% } %>
+    <ol>
+      <% for (const item of items) { %>
+        <li>
+          <p>
+            Prestasi “<%= item.achievement_title_snapshot %>”
+            <%= item.notification_type === 'achievement_verified' ? 'telah diverifikasi.' : 'ditolak.' %>
+            <time datetime="<%= item.created_at_iso %>"><%= item.created_at_iso %></time>
+            <% if (!item.read_at) { %><strong>(Belum dibaca)</strong><% } else { %><span>(Sudah dibaca)</span><% } %>
+          </p>
+          <% if (!item.read_at) { %>
+            <form method="post" action="/me/notifications/<%= item.id %>/read">
+              <input type="hidden" name="_csrf" value="<%= typeof csrfToken === 'string' ? csrfToken : '' %>">
+              <button type="submit">Tandai sudah dibaca</button>
+            </form>
+          <% } %>
+        </li>
+      <% } %>
+    </ol>
+    <nav aria-label="Halaman notifikasi">
+      <% if (page > 1) { %><a href="/me/notifications?page=<%= page - 1 %>">Sebelumnya</a><% } %>
+      <span>Halaman <%= page %> dari <%= pageCount %></span>
+      <% if (page < pageCount) { %><a href="/me/notifications?page=<%= page + 1 %>">Berikutnya</a><% } %>
+    </nav>
+  </main>
+</body>
+</html>

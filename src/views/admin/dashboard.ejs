@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard Admin</title>
+</head>
+<body>
+  <main>
+    <h1>Dashboard Admin</h1>
+    <nav aria-label="Menu admin">
+      <a href="/admin/achievements">Tinjau prestasi</a> |
+      <a href="/admin/master/study-programs">Program studi</a> |
+      <a href="/admin/master/achievement-categories">Kategori prestasi</a> |
+      <a href="/admin/master/competition-levels">Tingkat kompetisi</a>
+    </nav>
+    <section aria-labelledby="summary-heading">
+      <h2 id="summary-heading">Ringkasan</h2>
+      <p>Mahasiswa aktif: <strong><%= studentCount %></strong></p>
+      <p>Prestasi aktif: <strong><%= achievementCount %></strong></p>
+    </section>
+    <section aria-labelledby="category-heading">
+      <h2 id="category-heading">Prestasi aktif per kategori</h2>
+      <table>
+        <thead><tr><th scope="col">Kategori</th><th scope="col">Jumlah</th></tr></thead>
+        <tbody>
+          <% for (const category of categoryCounts) { %>
+            <tr><td><%= category.name_id %> (<%= category.name_en %>)</td><td><%= category.total %></td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>
