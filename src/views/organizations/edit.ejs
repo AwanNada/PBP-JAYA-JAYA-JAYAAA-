@@ -1,0 +1,101 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<% const isEn = lang === 'en'; %>
+
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h1 class="h3 fw-bold mb-0"><%= isEn ? 'Edit Organization Experience' : 'Edit Pengalaman Organisasi' %></h1>
+  <a href="/me/organizations" class="btn btn-sm btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i><%= isEn ? 'Back to List' : 'Kembali ke Daftar' %>
+  </a>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-4">
+    <form action="/me/organizations/<%= experience.id %>/update" method="POST">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label for="orgNameInput" class="form-label small fw-semibold"><%= isEn ? 'Organization Name' : 'Nama Organisasi' %></label>
+          <input
+            type="text"
+            id="orgNameInput"
+            name="organization_name"
+            class="form-control"
+            maxlength="150"
+            required
+            value="<%= experience.organization_name %>"
+          />
+        </div>
+
+        <div class="col-md-6">
+          <label for="posInput" class="form-label small fw-semibold"><%= isEn ? 'Position / Role' : 'Jabatan / Posisi' %></label>
+          <input
+            type="text"
+            id="posInput"
+            name="position"
+            class="form-control"
+            maxlength="100"
+            required
+            value="<%= experience.position %>"
+          />
+        </div>
+
+        <div class="col-md-6">
+          <label for="startDateInput" class="form-label small fw-semibold"><%= isEn ? 'Start Date' : 'Tanggal Mulai' %></label>
+          <input
+            type="date"
+            id="startDateInput"
+            name="start_date"
+            class="form-control"
+            required
+            value="<%= new Date(experience.start_date).toISOString().slice(0, 10) %>"
+          />
+        </div>
+
+        <div class="col-md-6">
+          <label for="endDateInput" class="form-label small fw-semibold"><%= isEn ? 'End Date (Optional)' : 'Tanggal Selesai (Opsional)' %></label>
+          <input
+            type="date"
+            id="endDateInput"
+            name="end_date"
+            class="form-control"
+            value="<%= experience.end_date ? new Date(experience.end_date).toISOString().slice(0, 10) : '' %>"
+          />
+        </div>
+
+        <div class="col-12">
+          <label for="descInput" class="form-label small fw-semibold"><%= isEn ? 'Description' : 'Deskripsi' %></label>
+          <textarea id="descInput" name="description" class="form-control" rows="3"><%= experience.description || '' %></textarea>
+        </div>
+
+        <div class="col-12">
+          <div class="form-check">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              id="isPublicCheck"
+              name="is_public"
+              value="1"
+              <%= experience.is_public ? 'checked' : '' %>
+            />
+            <label class="form-check-label small fw-semibold" for="isPublicCheck">
+              <%= isEn
+                ? 'Display on my public portfolio (labeled as student-submitted)'
+                : 'Tampilkan di portofolio publik (diberi label diajukan mahasiswa)' %>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-end gap-2 mt-4">
+        <a href="/me/organizations" class="btn btn-outline-secondary"><%= t.cancel %></a>
+        <button type="submit" class="btn btn-primary fw-semibold">
+          <i class="bi bi-check2-circle me-1"></i><%= t.saveChanges %>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

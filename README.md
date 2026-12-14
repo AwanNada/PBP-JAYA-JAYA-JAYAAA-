@@ -93,3 +93,37 @@ Halaman berikut **memang sengaja masih kosong** karena merupakan bagian modul An
 * `requireAuth` & `requireRole('mahasiswa' | 'admin')` untuk pembatasan akses rute.
 * `csrfProtection` otomatis aktif pada form non-multipart (wajib sertakan `<input type="hidden" name="_csrf" value="<%= csrfToken %>" />` pada setiap form `POST`).
 * `uploadEvidenceDocument('evidence_file')` tersedia untuk unggahan bukti PDF/JPG/PNG maks. 5 MB ke `storage/uploads/`.
+
+---
+
+## Update Branch `feat/prestasi-organisasi-pelatihan` (Anggota 2)
+
+Branch ini bercabang bersih dari `feat/fondasi-auth-profil` (fondasi Anggota 1) dan mengimplementasikan seluruh **4 modul kode Anggota 2 (25 route)** sesuai kontrak `PLAN.md` dan `schema.sql`:
+
+1. **Prestasi & Bukti Mahasiswa (`src/modules/achievements/` — 9 route):** CRUD prestasi milik sendiri (pagination 10/halaman), validasi tahun `event_date` vs `achievement_year`, aturan tingkat lomba khusus kategori `competition`, proteksi edit untuk prestasi `verified`, pengajuan ulang otomatis (`rejected` → `pending`), soft-deactivate (`is_active = FALSE`, tanpa `DELETE`), serta unggah/buka/nonaktifkan dokumen bukti privat (PDF/JPG/PNG maks. 5 MB) menggunakan `uploadEvidenceDocument`.
+2. **Pengalaman Organisasi (`src/modules/organizations/` — 6 route):** CRUD pengalaman organisasi milik sendiri (pagination 10/halaman), validasi `end_date >= start_date`, visibilitas publik/privat, dan soft-deactivate (`is_active = FALSE`).
+3. **Pelatihan & Seminar (`src/modules/trainings/` — 9 route):** CRUD pelatihan/seminar milik sendiri (pagination 10/halaman), validasi `end_date >= start_date`, soft-deactivate, serta unggah/buka/nonaktifkan dokumen sertifikat privat (PDF/JPG/PNG maks. 5 MB).
+4. **Pencarian Prestasi Admin (`src/modules/achievement-search/` — 1 route):** `POST /admin/achievement-search` menerima filter `keyword`, `nim`, `program`, `category`, `year`, dan `page` melalui body `POST` (NIM tidak muncul di URL maupun log), `keyword` hanya mencari `title`, `description`, `organizer`, dan `rank_or_award` (tidak pernah nama mahasiswa), serta pagination menggunakan form `POST`.
+
+### Catatan Perubahan Terkait `AI_RULES.md` & Koordinasi Tim
+
+1. **File bersama milik Anggota 1 yang diubah sementara di branch ini:**
+   - `src/app.js`: me-require dan me-mount 4 router Anggota 2 (ditandai komentar `Anggota 2`). Rute `GET /` milik Anggota 1 tidak diubah.
+   - `src/views/partials/navbar.ejs`: menambahkan tombol form `POST /admin/achievement-search` (dengan token `_csrf`) di sidebar admin agar halaman pencarian dapat diakses tanpa menambah route `GET` di luar kontrak `PLAN.md` (tautan mahasiswa `/me/achievements`, `/me/organizations`, `/me/trainings` sudah tersedia dari Anggota 1).
+   - `README.md`: menambahkan dokumentasi update branch Anggota 2 ini.
+   - **Tindak lanjut:** koordinasikan diff `src/app.js` dan `src/views/partials/navbar.ejs` dengan Anggota 1 saat integrasi/merge.
+
+2. **Pencarian `nim` pada `POST /admin/achievement-search`:**
+   - Menggunakan query parameterized `sp.nim LIKE ?` (`%nim%`) sesuai aturan `PLAN.md` bagian 7 (*Search uses parameterized LIKE queries*), sehingga mendukung pencarian NIM lengkap maupun sebagian tanpa pernah mencatat NIM ke URL atau log.
+
+3. **Pembersihan file upload saat CSRF ditolak:**
+   - Pada route upload bukti (`achievements.routes.js` dan `trainings.routes.js`), ditambahkan wrapper pembersihan ringan sebelum `csrfProtection` agar file sementara yang sudah terunggah oleh `multer` langsung dihapus jika token CSRF ditolak (`403`), tanpa mengubah `src/middleware/csrf.js` maupun `src/middleware/upload.js` milik Anggota 1.
+
+4. **File yang dijaga tetap tidak diubah:**
+   - `package.json`, `package-lock.json`, `schema.sql`, `src/shared/i18n.js`, `src/middleware/*`, `src/views/home.ejs`, serta seluruh modul milik Anggota 1 (`auth`, `profile`, `language`).
+
+### Menjalankan Tes Otomatis Anggota 2
+
+```powershell
+node --test tests/achievements/achievements.test.js tests/organizations/organizations.test.js tests/trainings/trainings.test.js tests/achievement-search/achievement-search.test.js
+```

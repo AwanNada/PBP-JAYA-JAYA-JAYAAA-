@@ -1,0 +1,230 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<% const isEn = lang === 'en'; %>
+
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">
+      <i class="bi bi-search text-primary me-2"></i>
+      <%= isEn ? 'Admin Achievement Search' : 'Pencarian Prestasi (Admin)' %>
+    </h1>
+    <p class="text-muted small mb-0">
+      <%= isEn
+        ? 'Search achievement title, description, organizer, or award, and filter by NIM, study program, category, or year. Filters submit via POST so NIM never appears in URLs.'
+        : 'Cari berdasarkan judul, deskripsi, penyelenggara, atau penghargaan prestasi, serta filter NIM, prodi, kategori, atau tahun. Pencarian menggunakan POST agar NIM tidak muncul di URL.' %>
+    </p>
+  </div>
+  <a href="/admin/dashboard" class="btn btn-sm btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i><%= isEn ? 'Admin Dashboard' : 'Dashboard Admin' %>
+  </a>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-body">
+    <form action="/admin/achievement-search" method="POST" class="row g-2 align-items-end">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <input type="hidden" name="page" value="1" />
+
+      <div class="col-md-4">
+        <label for="keywordInput" class="form-label small fw-semibold mb-1">
+          <%= isEn ? 'Keyword (Title / Desc / Organizer / Award)' : 'Kata Kunci (Judul / Deskripsi / Penyelenggara / Juara)' %>
+        </label>
+        <input
+          type="text"
+          id="keywordInput"
+          name="keyword"
+          class="form-control form-control-sm"
+          value="<%= filters.keyword %>"
+          placeholder="<%= isEn ? 'Does not search student name...' : 'Tidak mencari nama mahasiswa...' %>"
+        />
+      </div>
+
+      <div class="col-md-2">
+        <label for="nimInput" class="form-label small fw-semibold mb-1">NIM</label>
+        <input
+          type="text"
+          id="nimInput"
+          name="nim"
+          class="form-control form-control-sm"
+          value="<%= filters.nim %>"
+          placeholder="1122..."
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="col-md-2">
+        <label for="programSelect" class="form-label small fw-semibold mb-1"><%= t.filterProgram %></label>
+        <select id="programSelect" name="program" class="form-select form-select-sm">
+          <option value=""><%= isEn ? 'All Programs' : 'Semua Prodi' %></option>
+          <% programs.forEach((prog) => { %>
+            <option value="<%= prog.id %>" <%= Number(filters.program) === prog.id ? 'selected' : '' %>>
+              <%= prog.name %>
+            </option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="col-md-2">
+        <label for="categorySelect" class="form-label small fw-semibold mb-1"><%= t.filterCategory %></label>
+        <select id="categorySelect" name="category" class="form-select form-select-sm">
+          <option value=""><%= isEn ? 'All Categories' : 'Semua Kategori' %></option>
+          <% categories.forEach((cat) => { %>
+            <option value="<%= cat.code %>" <%= filters.category === cat.code ? 'selected' : '' %>>
+              <%= isEn ? cat.name_en : cat.name_id %>
+            </option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="col-md-1">
+        <label for="yearSelect" class="form-label small fw-semibold mb-1"><%= t.filterYear %></label>
+        <select id="yearSelect" name="year" class="form-select form-select-sm">
+          <option value=""><%= isEn ? 'All' : 'Semua' %></option>
+          <% years.forEach((y) => { %>
+            <option value="<%= y.year %>" <%= Number(filters.year) === y.year ? 'selected' : '' %>>
+              <%= y.year %>
+            </option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="col-md-1 d-grid">
+        <button type="submit" class="btn btn-sm btn-primary fw-semibold">
+          <i class="bi bi-search"></i>
+        </button>
+      </div>
+    </form>
+
+    <div class="mt-2 d-flex justify-content-end">
+      <form action="/admin/achievement-search" method="POST" class="d-inline">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <button type="submit" class="btn btn-link btn-sm text-decoration-none p-0 text-secondary">
+          <i class="bi bi-arrow-counterclockwise me-1"></i><%= isEn ? 'Reset Filters' : 'Reset Filter' %>
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+    <h2 class="h6 fw-bold mb-0"><%= isEn ? 'Search Results' : 'Hasil Pencarian' %></h2>
+    <span class="badge bg-light text-dark border"><%= pagination.totalItems %> <%= isEn ? 'records' : 'data' %></span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead class="table-light">
+        <tr>
+          <th><%= isEn ? 'Achievement' : 'Prestasi' %></th>
+          <th><%= isEn ? 'Student & NIM' : 'Mahasiswa & NIM' %></th>
+          <th><%= isEn ? 'Category' : 'Kategori' %></th>
+          <th class="text-center"><%= isEn ? 'Year' : 'Tahun' %></th>
+          <th class="text-center"><%= isEn ? 'Status' : 'Status' %></th>
+          <th class="text-center"><%= isEn ? 'Evidence' : 'Bukti' %></th>
+          <th class="text-end"><%= isEn ? 'Action' : 'Aksi' %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (items.length === 0) { %>
+          <tr>
+            <td colspan="7" class="text-center text-muted py-5">
+              <i class="bi bi-search fs-2 d-block mb-2"></i>
+              <%= isEn ? 'No matching achievements found.' : 'Tidak ada prestasi yang cocok dengan filter pencarian.' %>
+            </td>
+          </tr>
+        <% } else { %>
+          <% items.forEach((item) => { %>
+            <tr>
+              <td>
+                <div class="fw-semibold text-dark"><%= item.title %></div>
+                <div class="text-muted">
+                  <%= item.organizer %>
+                  <% if (item.rank_or_award) { %>
+                    &bull; <%= item.rank_or_award %>
+                  <% } %>
+                </div>
+              </td>
+              <td>
+                <div class="fw-semibold"><%= item.student_name %></div>
+                <div class="text-muted"><code><%= item.student_nim %></code> &bull; <%= item.program_name %></div>
+              </td>
+              <td>
+                <%= isEn ? item.category_name_en : item.category_name_id %>
+                <% if (item.level_name_id) { %>
+                  <div class="text-muted"><%= isEn ? item.level_name_en : item.level_name_id %></div>
+                <% } %>
+              </td>
+              <td class="text-center"><%= item.achievement_year %></td>
+              <td class="text-center">
+                <% if (item.verification_status === 'verified') { %>
+                  <span class="badge bg-success"><%= isEn ? 'Verified' : 'Terverifikasi' %></span>
+                <% } else if (item.verification_status === 'rejected') { %>
+                  <span class="badge bg-danger"><%= isEn ? 'Rejected' : 'Ditolak' %></span>
+                <% } else { %>
+                  <span class="badge bg-warning text-dark"><%= isEn ? 'Pending' : 'Menunggu' %></span>
+                <% } %>
+              </td>
+              <td class="text-center"><%= Number(item.active_doc_count) || 0 %></td>
+              <td class="text-end">
+                <a href="/admin/achievements/<%= item.id %>" class="btn btn-sm btn-outline-primary">
+                  <i class="bi bi-eye me-1"></i><%= isEn ? 'Detail' : 'Detail' %>
+                </a>
+              </td>
+            </tr>
+          <% }) %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+
+  <% if (pagination.totalPages > 1) { %>
+    <div class="card-footer bg-white border-top d-flex justify-content-center align-items-center gap-2 py-3 flex-wrap">
+      <% if (pagination.page > 1) { %>
+        <form action="/admin/achievement-search" method="POST" class="d-inline">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <input type="hidden" name="keyword" value="<%= filters.keyword %>" />
+          <input type="hidden" name="nim" value="<%= filters.nim %>" />
+          <input type="hidden" name="program" value="<%= filters.program %>" />
+          <input type="hidden" name="category" value="<%= filters.category %>" />
+          <input type="hidden" name="year" value="<%= filters.year %>" />
+          <input type="hidden" name="page" value="<%= pagination.page - 1 %>" />
+          <button type="submit" class="btn btn-sm btn-outline-secondary">&laquo; <%= t.prevPage %></button>
+        </form>
+      <% } else { %>
+        <span class="btn btn-sm btn-outline-secondary disabled">&laquo; <%= t.prevPage %></span>
+      <% } %>
+
+      <% for (let p = 1; p <= pagination.totalPages; p++) { %>
+        <form action="/admin/achievement-search" method="POST" class="d-inline">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <input type="hidden" name="keyword" value="<%= filters.keyword %>" />
+          <input type="hidden" name="nim" value="<%= filters.nim %>" />
+          <input type="hidden" name="program" value="<%= filters.program %>" />
+          <input type="hidden" name="category" value="<%= filters.category %>" />
+          <input type="hidden" name="year" value="<%= filters.year %>" />
+          <input type="hidden" name="page" value="<%= p %>" />
+          <button type="submit" class="btn btn-sm <%= p === pagination.page ? 'btn-primary fw-bold' : 'btn-outline-secondary' %>">
+            <%= p %>
+          </button>
+        </form>
+      <% } %>
+
+      <% if (pagination.page < pagination.totalPages) { %>
+        <form action="/admin/achievement-search" method="POST" class="d-inline">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <input type="hidden" name="keyword" value="<%= filters.keyword %>" />
+          <input type="hidden" name="nim" value="<%= filters.nim %>" />
+          <input type="hidden" name="program" value="<%= filters.program %>" />
+          <input type="hidden" name="category" value="<%= filters.category %>" />
+          <input type="hidden" name="year" value="<%= filters.year %>" />
+          <input type="hidden" name="page" value="<%= pagination.page + 1 %>" />
+          <button type="submit" class="btn btn-sm btn-outline-secondary"><%= t.nextPage %> &raquo;</button>
+        </form>
+      <% } else { %>
+        <span class="btn btn-sm btn-outline-secondary disabled"><%= t.nextPage %> &raquo;</span>
+      <% } %>
+    </div>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>

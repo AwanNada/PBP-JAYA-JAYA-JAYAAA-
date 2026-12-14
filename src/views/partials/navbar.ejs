@@ -101,6 +101,17 @@
             <i class="bi bi-check2-square"></i>
             <span>Verifikasi Prestasi</span>
           </a>
+          <!-- Menu Anggota 2 (koordinasikan dengan Anggota 1 saat integrasi) -->
+          <form action="/admin/achievement-search" method="POST" class="m-0">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <button
+              type="submit"
+              class="sidebar-nav-link w-100 border-0 bg-transparent text-start <%= currentPath === '/admin/achievement-search' ? 'active' : '' %>"
+            >
+              <i class="bi bi-search"></i>
+              <span><%= lang === 'en' ? 'Search Achievements' : 'Cari Prestasi' %></span>
+            </button>
+          </form>
         <% } else { %>
           <div class="mt-3 p-3 rounded-3" style="background: rgba(255,255,255,0.04);">
             <p class="small text-secondary mb-3">

@@ -1,0 +1,162 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<% const isEn = lang === 'en'; %>
+
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">
+      <i class="bi bi-trophy-fill text-primary me-2"></i>
+      <%= isEn ? 'My Achievements' : 'Prestasi Saya' %>
+    </h1>
+    <p class="text-muted small mb-0">
+      <%= isEn
+        ? 'Record academic and non-academic achievements, upload private evidence, and choose what appears publicly once verified.'
+        : 'Catat prestasi akademik dan nonakademik, unggah bukti privat, dan atur visibilitas publik setelah diverifikasi.' %>
+    </p>
+  </div>
+  <a href="/me/achievements/new" class="btn btn-primary fw-semibold">
+    <i class="bi bi-plus-lg me-1"></i><%= isEn ? 'Add Achievement' : 'Tambah Prestasi' %>
+  </a>
+</div>
+
+<% if (items.length === 0) { %>
+  <div class="card border-0 shadow-sm">
+    <div class="card-body text-center py-5">
+      <i class="bi bi-trophy fs-1 text-muted d-block mb-2"></i>
+      <h2 class="h6 fw-bold"><%= isEn ? 'No Achievements Yet' : 'Belum Ada Prestasi' %></h2>
+      <p class="text-muted small mb-3">
+        <%= isEn
+          ? 'Start documenting your achievements and upload supporting certificates for faculty verification.'
+          : 'Mulai catat prestasimu dan unggah sertifikat bukti untuk diverifikasi oleh admin fakultas.' %>
+      </p>
+      <a href="/me/achievements/new" class="btn btn-sm btn-primary">
+        <i class="bi bi-plus-lg me-1"></i><%= isEn ? 'Add First Achievement' : 'Tambah Prestasi Pertama' %>
+      </a>
+    </div>
+  </div>
+<% } else { %>
+  <div class="d-flex flex-column gap-3">
+    <% items.forEach((item) => { %>
+      <% const docs = docsByAchievement[item.id] || []; %>
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3">
+            <div class="flex-grow-1">
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <h2 class="h6 fw-bold mb-0"><%= item.title %></h2>
+                <% if (item.verification_status === 'verified') { %>
+                  <span class="badge bg-success"><i class="bi bi-patch-check-fill me-1"></i><%= isEn ? 'Verified' : 'Terverifikasi' %></span>
+                <% } else if (item.verification_status === 'rejected') { %>
+                  <span class="badge bg-danger"><i class="bi bi-x-circle-fill me-1"></i><%= isEn ? 'Rejected' : 'Ditolak' %></span>
+                <% } else { %>
+                  <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i><%= isEn ? 'Pending' : 'Menunggu' %></span>
+                <% } %>
+
+                <% if (item.is_public) { %>
+                  <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">
+                    <i class="bi bi-globe me-1"></i><%= isEn ? 'Public' : 'Publik' %>
+                  </span>
+                <% } else { %>
+                  <span class="badge bg-secondary-subtle text-secondary border">
+                    <i class="bi bi-lock-fill me-1"></i><%= isEn ? 'Private' : 'Privat' %>
+                  </span>
+                <% } %>
+              </div>
+
+              <div class="small text-muted mb-2">
+                <span class="fw-semibold text-primary">
+                  <%= isEn ? item.category_name_en : item.category_name_id %>
+                </span>
+                <% if (item.level_name_id) { %>
+                  &bull; <%= isEn ? item.level_name_en : item.level_name_id %>
+                <% } %>
+                &bull; <%= item.organizer %>
+                &bull; <%= item.achievement_year %>
+                <% if (item.rank_or_award) { %>
+                  &bull; <strong><%= item.rank_or_award %></strong>
+                <% } %>
+              </div>
+
+              <% if (item.verification_status === 'rejected' && item.rejection_reason) { %>
+                <div class="alert alert-danger py-2 px-3 small mb-2">
+                  <strong><%= isEn ? 'Rejection Reason:' : 'Alasan Penolakan:' %></strong>
+                  <%= item.rejection_reason %>
+                </div>
+              <% } %>
+
+              <div class="small text-muted">
+                <i class="bi bi-paperclip me-1"></i>
+                <%= Number(item.active_doc_count) || 0 %> <%= isEn ? 'evidence file(s)' : 'dokumen bukti' %>
+                <% if (docs.length > 0) { %>
+                  &mdash;
+                  <% docs.forEach((doc, idx) => { %>
+                    <a
+                      href="/me/achievements/<%= item.id %>/documents/<%= doc.id %>"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="text-decoration-none"
+                    ><%= doc.original_filename %></a><%= idx < docs.length - 1 ? ', ' : '' %>
+                  <% }) %>
+                <% } %>
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 flex-shrink-0">
+              <% if (item.verification_status !== 'verified') { %>
+                <a href="/me/achievements/<%= item.id %>/edit" class="btn btn-sm btn-outline-primary">
+                  <i class="bi bi-pencil-square me-1"></i>
+                  <%= item.verification_status === 'rejected'
+                    ? (isEn ? 'Fix & Resubmit' : 'Perbaiki & Ajukan Ulang')
+                    : (isEn ? 'Edit & Evidence' : 'Edit & Bukti') %>
+                </a>
+              <% } else { %>
+                <span class="btn btn-sm btn-outline-secondary disabled">
+                  <i class="bi bi-lock me-1"></i><%= isEn ? 'Locked (Verified)' : 'Terkunci' %>
+                </span>
+              <% } %>
+
+              <form
+                action="/me/achievements/<%= item.id %>/deactivate"
+                method="POST"
+                class="d-inline"
+                onsubmit="return confirm('<%= isEn ? 'Deactivate this achievement?' : 'Nonaktifkan prestasi ini?' %>');"
+              >
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                <button type="submit" class="btn btn-sm btn-outline-danger">
+                  <i class="bi bi-slash-circle me-1"></i><%= isEn ? 'Deactivate' : 'Nonaktifkan' %>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+
+  <% if (pagination.totalPages > 1) { %>
+    <nav class="d-flex justify-content-center align-items-center gap-2 mt-4">
+      <% if (pagination.page > 1) { %>
+        <a class="btn btn-sm btn-outline-secondary" href="/me/achievements?page=<%= pagination.page - 1 %>">&laquo; <%= t.prevPage %></a>
+      <% } else { %>
+        <span class="btn btn-sm btn-outline-secondary disabled">&laquo; <%= t.prevPage %></span>
+      <% } %>
+
+      <% for (let p = 1; p <= pagination.totalPages; p++) { %>
+        <a
+          class="btn btn-sm <%= p === pagination.page ? 'btn-primary fw-bold' : 'btn-outline-secondary' %>"
+          href="/me/achievements?page=<%= p %>"
+        >
+          <%= p %>
+        </a>
+      <% } %>
+
+      <% if (pagination.page < pagination.totalPages) { %>
+        <a class="btn btn-sm btn-outline-secondary" href="/me/achievements?page=<%= pagination.page + 1 %>"><%= t.nextPage %> &raquo;</a>
+      <% } else { %>
+        <span class="btn btn-sm btn-outline-secondary disabled"><%= t.nextPage %> &raquo;</span>
+      <% } %>
+    </nav>
+  <% } %>
+<% } %>
+
+<%- include('../partials/footer') %>

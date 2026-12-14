@@ -1,0 +1,273 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<% const isEn = lang === 'en'; %>
+
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <div>
+    <h1 class="h3 fw-bold mb-1"><%= isEn ? 'Edit Achievement & Evidence' : 'Edit Prestasi & Dokumen Bukti' %></h1>
+    <p class="text-muted small mb-0">
+      <% if (achievement.verification_status === 'rejected') { %>
+        <%= isEn
+          ? 'Saving changes will resubmit this rejected achievement for review (status returns to Pending).'
+          : 'Menyimpan perubahan akan mengajukan ulang prestasi yang ditolak (status kembali ke Menunggu).' %>
+      <% } else { %>
+        <%= isEn
+          ? 'Attach at least one valid PDF, JPG, or PNG evidence file (max 5 MB) so an admin can verify it.'
+          : 'Lampirkan minimal satu dokumen bukti PDF, JPG, atau PNG (maks. 5 MB) agar dapat diverifikasi admin.' %>
+      <% } %>
+    </p>
+  </div>
+  <a href="/me/achievements" class="btn btn-sm btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i><%= isEn ? 'Back to List' : 'Kembali ke Daftar' %>
+  </a>
+</div>
+
+<% if (achievement.verification_status === 'rejected' && achievement.rejection_reason) { %>
+  <div class="alert alert-danger small mb-4">
+    <strong><i class="bi bi-exclamation-octagon me-1"></i><%= isEn ? 'Admin Rejection Reason:' : 'Alasan Penolakan Admin:' %></strong>
+    <%= achievement.rejection_reason %>
+  </div>
+<% } %>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white border-bottom py-3">
+        <h2 class="h6 fw-bold mb-0"><%= isEn ? 'Achievement Details' : 'Detail Prestasi' %></h2>
+      </div>
+      <div class="card-body p-4">
+        <form action="/me/achievements/<%= achievement.id %>/update" method="POST">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label for="titleInput" class="form-label small fw-semibold"><%= isEn ? 'Achievement Title' : 'Judul Prestasi' %></label>
+              <input
+                type="text"
+                id="titleInput"
+                name="title"
+                class="form-control"
+                maxlength="200"
+                required
+                value="<%= achievement.title %>"
+              />
+            </div>
+
+            <div class="col-md-4">
+              <label for="yearInput" class="form-label small fw-semibold"><%= isEn ? 'Achievement Year' : 'Tahun Prestasi' %></label>
+              <input
+                type="number"
+                id="yearInput"
+                name="achievement_year"
+                class="form-control"
+                min="1990"
+                max="2100"
+                required
+                value="<%= achievement.achievement_year %>"
+              />
+            </div>
+
+            <div class="col-md-6">
+              <label for="categorySelect" class="form-label small fw-semibold"><%= isEn ? 'Category' : 'Kategori' %></label>
+              <select id="categorySelect" name="category_id" class="form-select" required>
+                <% categories.forEach((cat) => { %>
+                  <option
+                    value="<%= cat.id %>"
+                    data-code="<%= cat.code %>"
+                    <%= Number(achievement.category_id) === cat.id ? 'selected' : '' %>
+                  >
+                    <%= isEn ? cat.name_en : cat.name_id %>
+                  </option>
+                <% }) %>
+              </select>
+            </div>
+
+            <div class="col-md-6" id="competitionLevelGroup">
+              <label for="levelSelect" class="form-label small fw-semibold"><%= isEn ? 'Competition Level' : 'Tingkat Kompetisi' %></label>
+              <select id="levelSelect" name="competition_level_id" class="form-select">
+                <option value=""><%= isEn ? '-- Select Competition Level --' : '-- Pilih Tingkat Kompetisi --' %></option>
+                <% competitionLevels.forEach((lvl) => { %>
+                  <option
+                    value="<%= lvl.id %>"
+                    <%= Number(achievement.competition_level_id) === lvl.id ? 'selected' : '' %>
+                  >
+                    <%= isEn ? lvl.name_en : lvl.name_id %>
+                  </option>
+                <% }) %>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label for="organizerInput" class="form-label small fw-semibold"><%= isEn ? 'Organizer' : 'Penyelenggara' %></label>
+              <input
+                type="text"
+                id="organizerInput"
+                name="organizer"
+                class="form-control"
+                maxlength="150"
+                required
+                value="<%= achievement.organizer %>"
+              />
+            </div>
+
+            <div class="col-md-6">
+              <label for="eventDateInput" class="form-label small fw-semibold"><%= isEn ? 'Event Date (Optional)' : 'Tanggal Kegiatan (Opsional)' %></label>
+              <input
+                type="date"
+                id="eventDateInput"
+                name="event_date"
+                class="form-control"
+                value="<%= achievement.event_date ? new Date(achievement.event_date).toISOString().slice(0, 10) : '' %>"
+              />
+            </div>
+
+            <div class="col-12">
+              <label for="rankInput" class="form-label small fw-semibold"><%= isEn ? 'Rank / Award' : 'Peringkat / Penghargaan' %></label>
+              <input
+                type="text"
+                id="rankInput"
+                name="rank_or_award"
+                class="form-control"
+                maxlength="120"
+                value="<%= achievement.rank_or_award || '' %>"
+              />
+            </div>
+
+            <div class="col-12">
+              <label for="descriptionInput" class="form-label small fw-semibold"><%= isEn ? 'Description' : 'Deskripsi' %></label>
+              <textarea id="descriptionInput" name="description" class="form-control" rows="3"><%= achievement.description || '' %></textarea>
+            </div>
+
+            <div class="col-12">
+              <div class="form-check">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="isPublicCheck"
+                  name="is_public"
+                  value="1"
+                  <%= achievement.is_public ? 'checked' : '' %>
+                />
+                <label class="form-check-label small fw-semibold" for="isPublicCheck">
+                  <%= isEn
+                    ? 'Allow on public portfolio (after admin verification)'
+                    : 'Izinkan tampil di portofolio publik (setelah diverifikasi admin)' %>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 mt-4">
+            <a href="/me/achievements" class="btn btn-outline-secondary"><%= t.cancel %></a>
+            <button type="submit" class="btn btn-primary fw-semibold">
+              <i class="bi bi-check2-circle me-1"></i>
+              <%= achievement.verification_status === 'rejected'
+                ? (isEn ? 'Save & Resubmit' : 'Simpan & Ajukan Ulang')
+                : t.saveChanges %>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+        <h2 class="h6 fw-bold mb-0">
+          <i class="bi bi-file-earmark-lock text-primary me-2"></i>
+          <%= isEn ? 'Private Evidence Files' : 'Dokumen Bukti Privat' %>
+        </h2>
+        <span class="badge bg-light text-dark border"><%= documents.length %> <%= isEn ? 'active' : 'aktif' %></span>
+      </div>
+      <div class="card-body">
+        <form
+          action="/me/achievements/<%= achievement.id %>/documents"
+          method="POST"
+          enctype="multipart/form-data"
+          class="mb-4"
+        >
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <label for="evidenceFileInput" class="form-label small fw-semibold">
+            <%= isEn ? 'Upload Evidence (PDF, JPG, PNG — max 5 MB)' : 'Unggah Bukti (PDF, JPG, PNG — maks. 5 MB)' %>
+          </label>
+          <input
+            type="file"
+            id="evidenceFileInput"
+            name="evidence_file"
+            class="form-control form-control-sm mb-2"
+            accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+            required
+          />
+          <button type="submit" class="btn btn-sm btn-primary w-100 fw-semibold">
+            <i class="bi bi-upload me-1"></i><%= isEn ? 'Upload Evidence' : 'Unggah Bukti' %>
+          </button>
+        </form>
+
+        <hr />
+
+        <% if (documents.length === 0) { %>
+          <p class="small text-muted mb-0">
+            <%= isEn
+              ? 'No evidence documents uploaded yet. Upload at least one document for verification.'
+              : 'Belum ada dokumen bukti. Unggah minimal satu berkas agar dapat diverifikasi admin.' %>
+          </p>
+        <% } else { %>
+          <div class="list-group list-group-flush">
+            <% documents.forEach((doc) => { %>
+              <div class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+                <div class="min-w-0">
+                  <a
+                    href="/me/achievements/<%= achievement.id %>/documents/<%= doc.id %>"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="small fw-semibold text-decoration-none d-block text-truncate"
+                  >
+                    <i class="bi bi-file-earmark-text me-1"></i><%= doc.original_filename %>
+                  </a>
+                  <span class="text-muted" style="font-size: 0.75rem;">
+                    <code><%= doc.mime_type %></code> &bull;
+                    <%= Math.max(1, Math.round((Number(doc.file_size_bytes) || 0) / 1024)) %> KB
+                  </span>
+                </div>
+                <form
+                  action="/me/achievements/<%= achievement.id %>/documents/<%= doc.id %>/deactivate"
+                  method="POST"
+                  class="flex-shrink-0"
+                  onsubmit="return confirm('<%= isEn ? 'Remove this evidence file?' : 'Nonaktifkan dokumen bukti ini?' %>');"
+                >
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <button type="submit" class="btn btn-sm btn-outline-danger">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </form>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const categorySelect = document.getElementById('categorySelect');
+    const levelGroup = document.getElementById('competitionLevelGroup');
+    const levelSelect = document.getElementById('levelSelect');
+    if (!categorySelect || !levelGroup || !levelSelect) return;
+
+    function syncLevel() {
+      const opt = categorySelect.options[categorySelect.selectedIndex];
+      const isComp = opt && opt.getAttribute('data-code') === 'competition';
+      levelGroup.style.display = isComp ? '' : 'none';
+      levelSelect.required = isComp;
+      if (!isComp) levelSelect.value = '';
+    }
+
+    syncLevel();
+    categorySelect.addEventListener('change', syncLevel);
+  })();
+</script>
+
+<%- include('../partials/footer') %>

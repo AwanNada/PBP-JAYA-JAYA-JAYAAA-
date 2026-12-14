@@ -1,0 +1,114 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<% const isEn = lang === 'en'; %>
+
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">
+      <i class="bi bi-people-fill text-primary me-2"></i>
+      <%= isEn ? 'Organization Experiences' : 'Pengalaman Organisasi' %>
+    </h1>
+    <p class="text-muted small mb-0">
+      <%= isEn
+        ? 'Manage your campus and community organization roles. Public items are displayed as student-submitted.'
+        : 'Kelola riwayat kepengurusan organisasi Anda. Item publik ditampilkan dengan label diajukan mahasiswa.' %>
+    </p>
+  </div>
+  <a href="/me/organizations/new" class="btn btn-primary fw-semibold">
+    <i class="bi bi-plus-lg me-1"></i><%= isEn ? 'Add Organization' : 'Tambah Organisasi' %>
+  </a>
+</div>
+
+<% if (items.length === 0) { %>
+  <div class="card border-0 shadow-sm">
+    <div class="card-body text-center py-5">
+      <i class="bi bi-people fs-1 text-muted d-block mb-2"></i>
+      <h2 class="h6 fw-bold"><%= isEn ? 'No Organization Records Yet' : 'Belum Ada Pengalaman Organisasi' %></h2>
+      <p class="text-muted small mb-3">
+        <%= isEn
+          ? 'Add your leadership or committee experiences to enrich your student portfolio.'
+          : 'Tambahkan pengalaman kepengurusan atau kepanitiaan untuk melengkapi portofolio Anda.' %>
+      </p>
+      <a href="/me/organizations/new" class="btn btn-sm btn-primary">
+        <i class="bi bi-plus-lg me-1"></i><%= isEn ? 'Add First Record' : 'Tambah Data Pertama' %>
+      </a>
+    </div>
+  </div>
+<% } else { %>
+  <div class="d-flex flex-column gap-3">
+    <% items.forEach((item) => { %>
+      <div class="card border-0 shadow-sm">
+        <div class="card-body d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3">
+          <div class="flex-grow-1">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+              <h2 class="h6 fw-bold mb-0"><%= item.organization_name %></h2>
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle"><%= item.position %></span>
+              <% if (item.is_public) { %>
+                <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">
+                  <i class="bi bi-globe me-1"></i><%= isEn ? 'Public' : 'Publik' %>
+                </span>
+              <% } else { %>
+                <span class="badge bg-secondary-subtle text-secondary border">
+                  <i class="bi bi-lock-fill me-1"></i><%= isEn ? 'Private' : 'Privat' %>
+                </span>
+              <% } %>
+            </div>
+            <div class="small text-muted mb-2">
+              <i class="bi bi-calendar3 me-1"></i>
+              <%= new Date(item.start_date).toISOString().slice(0, 10) %>
+              &ndash;
+              <%= item.end_date ? new Date(item.end_date).toISOString().slice(0, 10) : (isEn ? 'Present' : 'Sekarang') %>
+            </div>
+            <% if (item.description) { %>
+              <p class="small mb-0 text-dark" style="white-space: pre-line;"><%= item.description %></p>
+            <% } %>
+          </div>
+
+          <div class="d-flex gap-2 flex-shrink-0">
+            <a href="/me/organizations/<%= item.id %>/edit" class="btn btn-sm btn-outline-primary">
+              <i class="bi bi-pencil-square me-1"></i><%= isEn ? 'Edit' : 'Ubah' %>
+            </a>
+            <form
+              action="/me/organizations/<%= item.id %>/deactivate"
+              method="POST"
+              class="d-inline"
+              onsubmit="return confirm('<%= isEn ? 'Deactivate this organization record?' : 'Nonaktifkan pengalaman organisasi ini?' %>');"
+            >
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+              <button type="submit" class="btn btn-sm btn-outline-danger">
+                <i class="bi bi-slash-circle me-1"></i><%= isEn ? 'Deactivate' : 'Nonaktifkan' %>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+
+  <% if (pagination.totalPages > 1) { %>
+    <nav class="d-flex justify-content-center align-items-center gap-2 mt-4">
+      <% if (pagination.page > 1) { %>
+        <a class="btn btn-sm btn-outline-secondary" href="/me/organizations?page=<%= pagination.page - 1 %>">&laquo; <%= t.prevPage %></a>
+      <% } else { %>
+        <span class="btn btn-sm btn-outline-secondary disabled">&laquo; <%= t.prevPage %></span>
+      <% } %>
+
+      <% for (let p = 1; p <= pagination.totalPages; p++) { %>
+        <a
+          class="btn btn-sm <%= p === pagination.page ? 'btn-primary fw-bold' : 'btn-outline-secondary' %>"
+          href="/me/organizations?page=<%= p %>"
+        >
+          <%= p %>
+        </a>
+      <% } %>
+
+      <% if (pagination.page < pagination.totalPages) { %>
+        <a class="btn btn-sm btn-outline-secondary" href="/me/organizations?page=<%= pagination.page + 1 %>"><%= t.nextPage %> &raquo;</a>
+      <% } else { %>
+        <span class="btn btn-sm btn-outline-secondary disabled"><%= t.nextPage %> &raquo;</span>
+      <% } %>
+    </nav>
+  <% } %>
+<% } %>
+
+<%- include('../partials/footer') %>

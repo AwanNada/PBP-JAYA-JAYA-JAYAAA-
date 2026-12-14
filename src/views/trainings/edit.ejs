@@ -1,0 +1,168 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<% const isEn = lang === 'en'; %>
+
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h1 class="h3 fw-bold mb-0"><%= isEn ? 'Edit Training & Documents' : 'Edit Pelatihan & Dokumen' %></h1>
+  <a href="/me/trainings" class="btn btn-sm btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i><%= isEn ? 'Back to List' : 'Kembali ke Daftar' %>
+  </a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white border-bottom py-3">
+        <h2 class="h6 fw-bold mb-0"><%= isEn ? 'Training Details' : 'Detail Pelatihan' %></h2>
+      </div>
+      <div class="card-body p-4">
+        <form action="/me/trainings/<%= training.id %>/update" method="POST">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="nameInput" class="form-label small fw-semibold"><%= isEn ? 'Training / Seminar Name' : 'Nama Pelatihan / Seminar' %></label>
+              <input type="text" id="nameInput" name="name" class="form-control" maxlength="200" required value="<%= training.name %>" />
+            </div>
+
+            <div class="col-md-6">
+              <label for="orgInput" class="form-label small fw-semibold"><%= isEn ? 'Organizer' : 'Penyelenggara' %></label>
+              <input type="text" id="orgInput" name="organizer" class="form-control" maxlength="150" required value="<%= training.organizer %>" />
+            </div>
+
+            <div class="col-md-6">
+              <label for="startDateInput" class="form-label small fw-semibold"><%= isEn ? 'Start Date' : 'Tanggal Mulai' %></label>
+              <input
+                type="date"
+                id="startDateInput"
+                name="start_date"
+                class="form-control"
+                required
+                value="<%= new Date(training.start_date).toISOString().slice(0, 10) %>"
+              />
+            </div>
+
+            <div class="col-md-6">
+              <label for="endDateInput" class="form-label small fw-semibold"><%= isEn ? 'End Date (Optional)' : 'Tanggal Selesai (Opsional)' %></label>
+              <input
+                type="date"
+                id="endDateInput"
+                name="end_date"
+                class="form-control"
+                value="<%= training.end_date ? new Date(training.end_date).toISOString().slice(0, 10) : '' %>"
+              />
+            </div>
+
+            <div class="col-12">
+              <label for="descInput" class="form-label small fw-semibold"><%= isEn ? 'Description' : 'Deskripsi' %></label>
+              <textarea id="descInput" name="description" class="form-control" rows="3"><%= training.description || '' %></textarea>
+            </div>
+
+            <div class="col-12">
+              <div class="form-check">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="isPublicCheck"
+                  name="is_public"
+                  value="1"
+                  <%= training.is_public ? 'checked' : '' %>
+                />
+                <label class="form-check-label small fw-semibold" for="isPublicCheck">
+                  <%= isEn
+                    ? 'Display on my public portfolio (labeled as student-submitted; documents stay private)'
+                    : 'Tampilkan di portofolio publik (diberi label diajukan mahasiswa; berkas tetap privat)' %>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 mt-4">
+            <a href="/me/trainings" class="btn btn-outline-secondary"><%= t.cancel %></a>
+            <button type="submit" class="btn btn-primary fw-semibold">
+              <i class="bi bi-check2-circle me-1"></i><%= t.saveChanges %>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+        <h2 class="h6 fw-bold mb-0">
+          <i class="bi bi-file-earmark-lock text-primary me-2"></i>
+          <%= isEn ? 'Private Training Documents' : 'Dokumen Pelatihan Privat' %>
+        </h2>
+        <span class="badge bg-light text-dark border"><%= documents.length %> <%= isEn ? 'active' : 'aktif' %></span>
+      </div>
+      <div class="card-body">
+        <form
+          action="/me/trainings/<%= training.id %>/documents"
+          method="POST"
+          enctype="multipart/form-data"
+          class="mb-4"
+        >
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <label for="trainingEvidenceInput" class="form-label small fw-semibold">
+            <%= isEn ? 'Upload Document (PDF, JPG, PNG — max 5 MB)' : 'Unggah Dokumen (PDF, JPG, PNG — maks. 5 MB)' %>
+          </label>
+          <input
+            type="file"
+            id="trainingEvidenceInput"
+            name="evidence_file"
+            class="form-control form-control-sm mb-2"
+            accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+            required
+          />
+          <button type="submit" class="btn btn-sm btn-primary w-100 fw-semibold">
+            <i class="bi bi-upload me-1"></i><%= isEn ? 'Upload Document' : 'Unggah Dokumen' %>
+          </button>
+        </form>
+
+        <hr />
+
+        <% if (documents.length === 0) { %>
+          <p class="small text-muted mb-0">
+            <%= isEn ? 'No training documents uploaded yet.' : 'Belum ada dokumen pelatihan yang diunggah.' %>
+          </p>
+        <% } else { %>
+          <div class="list-group list-group-flush">
+            <% documents.forEach((doc) => { %>
+              <div class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+                <div class="min-w-0">
+                  <a
+                    href="/me/trainings/<%= training.id %>/documents/<%= doc.id %>"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="small fw-semibold text-decoration-none d-block text-truncate"
+                  >
+                    <i class="bi bi-file-earmark-text me-1"></i><%= doc.original_filename %>
+                  </a>
+                  <span class="text-muted" style="font-size: 0.75rem;">
+                    <code><%= doc.mime_type %></code> &bull;
+                    <%= Math.max(1, Math.round((Number(doc.file_size_bytes) || 0) / 1024)) %> KB
+                  </span>
+                </div>
+                <form
+                  action="/me/trainings/<%= training.id %>/documents/<%= doc.id %>/deactivate"
+                  method="POST"
+                  class="flex-shrink-0"
+                  onsubmit="return confirm('<%= isEn ? 'Remove this document?' : 'Nonaktifkan dokumen ini?' %>');"
+                >
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <button type="submit" class="btn btn-sm btn-outline-danger">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </form>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

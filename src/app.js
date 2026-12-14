@@ -8,6 +8,11 @@ const { getDictionary } = require('./shared/i18n');
 const authRoutes = require('./modules/auth/auth.routes');
 const profileRoutes = require('./modules/profile/profile.routes');
 const languageRoutes = require('./modules/language/language.routes');
+// Mount router Anggota 2 (koordinasikan dengan Anggota 1 saat integrasi)
+const achievementsRoutes = require('./modules/achievements/achievements.routes');
+const organizationsRoutes = require('./modules/organizations/organizations.routes');
+const trainingsRoutes = require('./modules/trainings/trainings.routes');
+const achievementSearchRoutes = require('./modules/achievement-search/achievement-search.routes');
 
 const app = express();
 
@@ -207,5 +212,11 @@ app.get('/', async (req, res) => {
 app.use(authRoutes);
 app.use(profileRoutes);
 app.use(languageRoutes);
+
+// Mount router Anggota 2 (koordinasikan dengan Anggota 1 saat integrasi)
+app.use(achievementsRoutes);
+app.use(organizationsRoutes);
+app.use(trainingsRoutes);
+app.use(achievementSearchRoutes);
 
 module.exports = app;
