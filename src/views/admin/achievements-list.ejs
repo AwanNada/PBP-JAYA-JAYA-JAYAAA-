@@ -1,0 +1,152 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<% const isEn = lang === 'en'; %>
+
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-3">
+  <div>
+    <h1 class="h3 fw-bold mb-1"><%= isEn ? 'Achievement Verification Queue' : 'Antrean Verifikasi Prestasi' %></h1>
+    <p class="text-muted small mb-0">
+      <%= isEn
+        ? 'Review student-submitted achievements, inspect private evidence, and verify or reject submissions.'
+        : 'Tinjau pengajuan prestasi mahasiswa, periksa bukti privat, lalu verifikasi atau tolak pengajuan.' %>
+    </p>
+  </div>
+  <div>
+    <a href="/admin/dashboard" class="btn btn-sm btn-outline-secondary">
+      <i class="bi bi-arrow-left me-1"></i><%= isEn ? 'Back to Dashboard' : 'Kembali ke Dashboard' %>
+    </a>
+  </div>
+</div>
+
+<ul class="nav nav-pills gap-2 mb-4">
+  <li class="nav-item">
+    <a
+      class="nav-link <%= status === 'pending' ? 'active' : 'bg-white border text-dark' %>"
+      href="/admin/achievements?status=pending"
+    >
+      <i class="bi bi-hourglass-split me-1"></i><%= isEn ? 'Pending' : 'Menunggu' %>
+      <span class="badge <%= status === 'pending' ? 'bg-white text-primary' : 'bg-warning text-dark' %> ms-1">
+        <%= counts.pending %>
+      </span>
+    </a>
+  </li>
+  <li class="nav-item">
+    <a
+      class="nav-link <%= status === 'verified' ? 'active' : 'bg-white border text-dark' %>"
+      href="/admin/achievements?status=verified"
+    >
+      <i class="bi bi-patch-check-fill me-1"></i><%= isEn ? 'Verified' : 'Terverifikasi' %>
+      <span class="badge <%= status === 'verified' ? 'bg-white text-primary' : 'bg-success-subtle text-success' %> ms-1">
+        <%= counts.verified %>
+      </span>
+    </a>
+  </li>
+  <li class="nav-item">
+    <a
+      class="nav-link <%= status === 'rejected' ? 'active' : 'bg-white border text-dark' %>"
+      href="/admin/achievements?status=rejected"
+    >
+      <i class="bi bi-x-circle-fill me-1"></i><%= isEn ? 'Rejected' : 'Ditolak' %>
+      <span class="badge <%= status === 'rejected' ? 'bg-white text-primary' : 'bg-danger-subtle text-danger' %> ms-1">
+        <%= counts.rejected %>
+      </span>
+    </a>
+  </li>
+</ul>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+    <h2 class="h6 fw-bold mb-0">
+      <%= isEn ? 'Submissions' : 'Daftar Pengajuan' %>
+      (<%= status === 'pending' ? (isEn ? 'Pending' : 'Menunggu') : status === 'verified' ? (isEn ? 'Verified' : 'Terverifikasi') : (isEn ? 'Rejected' : 'Ditolak') %>)
+    </h2>
+    <span class="badge bg-light text-dark border"><%= pagination.totalItems %> <%= isEn ? 'records' : 'data' %></span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead class="table-light">
+        <tr>
+          <th><%= isEn ? 'Achievement' : 'Prestasi' %></th>
+          <th><%= isEn ? 'Student & Program' : 'Mahasiswa & Prodi' %></th>
+          <th><%= isEn ? 'Category' : 'Kategori' %></th>
+          <th class="text-center"><%= isEn ? 'Year' : 'Tahun' %></th>
+          <th class="text-center"><%= isEn ? 'Evidence' : 'Bukti' %></th>
+          <th class="text-end"><%= isEn ? 'Action' : 'Aksi' %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (items.length === 0) { %>
+          <tr>
+            <td colspan="6" class="text-center text-muted py-5">
+              <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+              <%= isEn ? 'No achievements in this queue.' : 'Belum ada data prestasi pada status ini.' %>
+            </td>
+          </tr>
+        <% } else { %>
+          <% items.forEach((item) => { %>
+            <tr>
+              <td>
+                <div class="fw-semibold text-dark"><%= item.title %></div>
+                <div class="text-muted">
+                  <%= item.organizer %>
+                  <% if (item.rank_or_award) { %>
+                    &bull; <%= item.rank_or_award %>
+                  <% } %>
+                </div>
+              </td>
+              <td>
+                <div class="fw-semibold"><%= item.student_name %></div>
+                <div class="text-muted"><%= item.program_name %></div>
+              </td>
+              <td><%= isEn ? item.category_name_en : item.category_name_id %></td>
+              <td class="text-center"><%= item.achievement_year %></td>
+              <td class="text-center">
+                <% if (Number(item.active_doc_count) > 0) { %>
+                  <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">
+                    <%= item.active_doc_count %> <%= isEn ? 'file(s)' : 'berkas' %>
+                  </span>
+                <% } else { %>
+                  <span class="badge bg-secondary-subtle text-secondary">
+                    <%= isEn ? 'None' : 'Belum ada' %>
+                  </span>
+                <% } %>
+              </td>
+              <td class="text-end">
+                <a href="/admin/achievements/<%= item.id %>" class="btn btn-sm btn-primary">
+                  <i class="bi bi-eye me-1"></i><%= isEn ? 'Inspect' : 'Tinjau' %>
+                </a>
+              </td>
+            </tr>
+          <% }) %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+
+  <% if (pagination.totalPages > 1) { %>
+    <div class="card-footer bg-white border-top d-flex justify-content-center align-items-center gap-2 py-3">
+      <% if (pagination.page > 1) { %>
+        <a class="btn btn-sm btn-outline-secondary" href="/admin/achievements?status=<%= status %>&page=<%= pagination.page - 1 %>">&laquo; <%= t.prevPage %></a>
+      <% } else { %>
+        <span class="btn btn-sm btn-outline-secondary disabled">&laquo; <%= t.prevPage %></span>
+      <% } %>
+
+      <% for (let p = 1; p <= pagination.totalPages; p++) { %>
+        <a
+          class="btn btn-sm <%= p === pagination.page ? 'btn-primary fw-bold' : 'btn-outline-secondary' %>"
+          href="/admin/achievements?status=<%= status %>&page=<%= p %>"
+        >
+          <%= p %>
+        </a>
+      <% } %>
+
+      <% if (pagination.page < pagination.totalPages) { %>
+        <a class="btn btn-sm btn-outline-secondary" href="/admin/achievements?status=<%= status %>&page=<%= pagination.page + 1 %>"><%= t.nextPage %> &raquo;</a>
+      <% } else { %>
+        <span class="btn btn-sm btn-outline-secondary disabled"><%= t.nextPage %> &raquo;</span>
+      <% } %>
+    </div>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>

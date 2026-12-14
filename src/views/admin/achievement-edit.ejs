@@ -1,0 +1,164 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<% const isEn = lang === 'en'; %>
+
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-3">
+  <div>
+    <h1 class="h3 fw-bold mb-1"><%= isEn ? 'Correct Achievement Data' : 'Koreksi Data Prestasi' %></h1>
+    <p class="text-muted small mb-0">
+      <%= achievement.student_name %> &bull;
+      <%= isEn
+        ? 'Admin corrections preserve verified status and update reviewer metadata.'
+        : 'Koreksi admin mempertahankan status terverifikasi dan memperbarui metadata peninjau.' %>
+    </p>
+  </div>
+  <div>
+    <a href="/admin/achievements/<%= achievement.id %>" class="btn btn-sm btn-outline-secondary">
+      <i class="bi bi-arrow-left me-1"></i><%= isEn ? 'Back to Detail' : 'Kembali ke Detail' %>
+    </a>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-4">
+    <form action="/admin/achievements/<%= achievement.id %>/update" method="POST">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+      <div class="row g-3">
+        <div class="col-md-8">
+          <label for="titleInput" class="form-label small fw-semibold"><%= isEn ? 'Achievement Title' : 'Judul Prestasi' %></label>
+          <input
+            type="text"
+            id="titleInput"
+            name="title"
+            class="form-control"
+            maxlength="200"
+            required
+            value="<%= achievement.title %>"
+          />
+        </div>
+
+        <div class="col-md-4">
+          <label for="yearInput" class="form-label small fw-semibold"><%= isEn ? 'Achievement Year' : 'Tahun Prestasi' %></label>
+          <input
+            type="number"
+            id="yearInput"
+            name="achievement_year"
+            class="form-control"
+            min="1990"
+            max="2100"
+            required
+            value="<%= achievement.achievement_year %>"
+          />
+        </div>
+
+        <div class="col-md-6">
+          <label for="categorySelect" class="form-label small fw-semibold"><%= isEn ? 'Category' : 'Kategori' %></label>
+          <select id="categorySelect" name="category_id" class="form-select" required>
+            <% categories.forEach((cat) => { %>
+              <option
+                value="<%= cat.id %>"
+                data-code="<%= cat.code %>"
+                <%= Number(achievement.category_id) === cat.id ? 'selected' : '' %>
+              >
+                <%= isEn ? cat.name_en : cat.name_id %>
+              </option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div class="col-md-6" id="competitionLevelGroup">
+          <label for="levelSelect" class="form-label small fw-semibold"><%= isEn ? 'Competition Level' : 'Tingkat Kompetisi' %></label>
+          <select id="levelSelect" name="competition_level_id" class="form-select">
+            <option value=""><%= isEn ? '-- Select Level (Competition Only) --' : '-- Pilih Tingkat (Khusus Kompetisi) --' %></option>
+            <% competitionLevels.forEach((lvl) => { %>
+              <option
+                value="<%= lvl.id %>"
+                <%= Number(achievement.competition_level_id) === lvl.id ? 'selected' : '' %>
+              >
+                <%= isEn ? lvl.name_en : lvl.name_id %>
+              </option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div class="col-md-6">
+          <label for="organizerInput" class="form-label small fw-semibold"><%= isEn ? 'Organizer' : 'Penyelenggara' %></label>
+          <input
+            type="text"
+            id="organizerInput"
+            name="organizer"
+            class="form-control"
+            maxlength="150"
+            required
+            value="<%= achievement.organizer %>"
+          />
+        </div>
+
+        <div class="col-md-3">
+          <label for="eventDateInput" class="form-label small fw-semibold"><%= isEn ? 'Event Date (Optional)' : 'Tanggal Kegiatan (Opsional)' %></label>
+          <input
+            type="date"
+            id="eventDateInput"
+            name="event_date"
+            class="form-control"
+            value="<%= achievement.event_date ? new Date(achievement.event_date).toISOString().slice(0, 10) : '' %>"
+          />
+        </div>
+
+        <div class="col-md-3">
+          <label for="rankInput" class="form-label small fw-semibold"><%= isEn ? 'Rank / Award' : 'Peringkat / Penghargaan' %></label>
+          <input
+            type="text"
+            id="rankInput"
+            name="rank_or_award"
+            class="form-control"
+            maxlength="120"
+            value="<%= achievement.rank_or_award || '' %>"
+          />
+        </div>
+
+        <div class="col-12">
+          <label for="descriptionInput" class="form-label small fw-semibold"><%= isEn ? 'Description' : 'Deskripsi' %></label>
+          <textarea
+            id="descriptionInput"
+            name="description"
+            class="form-control"
+            rows="4"
+          ><%= achievement.description || '' %></textarea>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-end gap-2 mt-4">
+        <a href="/admin/achievements/<%= achievement.id %>" class="btn btn-outline-secondary"><%= t.cancel %></a>
+        <button type="submit" class="btn btn-primary fw-semibold">
+          <i class="bi bi-check2-circle me-1"></i><%= t.saveChanges %>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const categorySelect = document.getElementById('categorySelect');
+    const levelGroup = document.getElementById('competitionLevelGroup');
+    const levelSelect = document.getElementById('levelSelect');
+    if (!categorySelect || !levelGroup || !levelSelect) return;
+
+    function syncCompetitionLevel() {
+      const selected = categorySelect.options[categorySelect.selectedIndex];
+      const isCompetition = selected && selected.getAttribute('data-code') === 'competition';
+      levelGroup.style.display = isCompetition ? '' : 'none';
+      levelSelect.required = isCompetition;
+      if (!isCompetition) {
+        levelSelect.value = '';
+      }
+    }
+
+    syncCompetitionLevel();
+    categorySelect.addEventListener('change', syncCompetitionLevel);
+  })();
+</script>
+
+<%- include('../partials/footer') %>

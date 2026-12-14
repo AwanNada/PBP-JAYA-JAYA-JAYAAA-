@@ -1,0 +1,206 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<% const isEn = lang === 'en'; %>
+
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-3">
+  <div>
+    <h1 class="h3 fw-bold mb-1"><%= achievement.title %></h1>
+    <div class="d-flex flex-wrap align-items-center gap-2 small">
+      <% if (achievement.verification_status === 'verified') { %>
+        <span class="badge bg-success"><i class="bi bi-patch-check-fill me-1"></i><%= isEn ? 'Verified' : 'Terverifikasi' %></span>
+      <% } else if (achievement.verification_status === 'rejected') { %>
+        <span class="badge bg-danger"><i class="bi bi-x-circle-fill me-1"></i><%= isEn ? 'Rejected' : 'Ditolak' %></span>
+      <% } else { %>
+        <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i><%= isEn ? 'Pending Review' : 'Menunggu Verifikasi' %></span>
+      <% } %>
+      <% if (!achievement.is_active) { %>
+        <span class="badge bg-secondary"><%= isEn ? 'Deactivated' : 'Dinonaktifkan' %></span>
+      <% } %>
+      <span class="text-muted">
+        <%= achievement.student_name %> (NIM: <%= achievement.student_nim %>) &bull; <%= achievement.program_name %>
+      </span>
+    </div>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="/admin/achievements?status=<%= achievement.verification_status %>" class="btn btn-sm btn-outline-secondary">
+      <i class="bi bi-arrow-left me-1"></i><%= isEn ? 'Back to Queue' : 'Kembali ke Antrean' %>
+    </a>
+    <a href="/admin/achievements/<%= achievement.id %>/edit" class="btn btn-sm btn-outline-primary">
+      <i class="bi bi-pencil-square me-1"></i><%= isEn ? 'Correct Data' : 'Koreksi Data' %>
+    </a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white border-bottom py-3">
+        <h2 class="h6 fw-bold mb-0"><%= isEn ? 'Achievement Information' : 'Informasi Prestasi' %></h2>
+      </div>
+      <div class="card-body">
+        <dl class="row small mb-0">
+          <dt class="col-sm-4 text-muted"><%= isEn ? 'Category' : 'Kategori' %></dt>
+          <dd class="col-sm-8 fw-semibold"><%= isEn ? achievement.category_name_en : achievement.category_name_id %></dd>
+
+          <% if (achievement.level_name_id) { %>
+            <dt class="col-sm-4 text-muted"><%= isEn ? 'Competition Level' : 'Tingkat Kompetisi' %></dt>
+            <dd class="col-sm-8"><%= isEn ? achievement.level_name_en : achievement.level_name_id %></dd>
+          <% } %>
+
+          <dt class="col-sm-4 text-muted"><%= isEn ? 'Organizer' : 'Penyelenggara' %></dt>
+          <dd class="col-sm-8"><%= achievement.organizer %></dd>
+
+          <dt class="col-sm-4 text-muted"><%= isEn ? 'Achievement Year' : 'Tahun Prestasi' %></dt>
+          <dd class="col-sm-8"><%= achievement.achievement_year %></dd>
+
+          <% if (achievement.event_date) { %>
+            <dt class="col-sm-4 text-muted"><%= isEn ? 'Event Date' : 'Tanggal Kegiatan' %></dt>
+            <dd class="col-sm-8"><%= new Date(achievement.event_date).toISOString().slice(0, 10) %></dd>
+          <% } %>
+
+          <dt class="col-sm-4 text-muted"><%= isEn ? 'Rank / Award' : 'Peringkat / Penghargaan' %></dt>
+          <dd class="col-sm-8"><%= achievement.rank_or_award || '-' %></dd>
+
+          <dt class="col-sm-4 text-muted"><%= isEn ? 'Student Visibility Opt-In' : 'Visibilitas Pilihan Mahasiswa' %></dt>
+          <dd class="col-sm-8">
+            <%= achievement.is_public ? (isEn ? 'Public (if verified & portfolio public)' : 'Publik (jika terverifikasi & portofolio publik)') : (isEn ? 'Private' : 'Privat') %>
+          </dd>
+
+          <dt class="col-sm-4 text-muted"><%= isEn ? 'Description' : 'Deskripsi' %></dt>
+          <dd class="col-sm-8" style="white-space: pre-line;"><%= achievement.description || '-' %></dd>
+
+          <% if (achievement.reviewed_at) { %>
+            <dt class="col-sm-4 text-muted"><%= isEn ? 'Last Reviewed (UTC)' : 'Terakhir Ditinjau (UTC)' %></dt>
+            <dd class="col-sm-8">
+              <%= new Date(achievement.reviewed_at).toISOString().replace('T', ' ').slice(0, 19) %> UTC
+              <% if (achievement.reviewer_email) { %>
+                (<%= achievement.reviewer_email %>)
+              <% } %>
+            </dd>
+          <% } %>
+
+          <% if (achievement.rejection_reason) { %>
+            <dt class="col-sm-4 text-danger"><%= isEn ? 'Rejection Reason' : 'Alasan Penolakan' %></dt>
+            <dd class="col-sm-8 text-danger fw-semibold"><%= achievement.rejection_reason %></dd>
+          <% } %>
+        </dl>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+        <h2 class="h6 fw-bold mb-0">
+          <i class="bi bi-file-earmark-lock text-primary me-2"></i>
+          <%= isEn ? 'Private Evidence Documents' : 'Dokumen Bukti Privat' %>
+        </h2>
+        <span class="badge bg-light text-dark border"><%= documents.length %> <%= isEn ? 'active' : 'aktif' %></span>
+      </div>
+      <div class="card-body">
+        <% if (documents.length === 0) { %>
+          <div class="alert alert-warning mb-0 small">
+            <i class="bi bi-exclamation-triangle me-1"></i>
+            <%= isEn
+              ? 'No active evidence documents attached. Verification cannot proceed.'
+              : 'Belum ada dokumen bukti aktif yang dilampirkan. Prestasi tidak dapat diverifikasi.' %>
+          </div>
+        <% } else { %>
+          <div class="list-group list-group-flush">
+            <% documents.forEach((doc) => { %>
+              <div class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2 flex-wrap">
+                <div>
+                  <div class="fw-semibold small"><%= doc.original_filename %></div>
+                  <div class="text-muted" style="font-size: 0.78rem;">
+                    <code><%= doc.mime_type %></code> &bull;
+                    <%= Math.max(1, Math.round((Number(doc.file_size_bytes) || 0) / 1024)) %> KB &bull;
+                    <% if (doc.fileValid) { %>
+                      <span class="text-success fw-semibold"><i class="bi bi-check-circle me-1"></i><%= isEn ? 'File valid on disk' : 'File valid' %></span>
+                    <% } else { %>
+                      <span class="text-danger fw-semibold"><i class="bi bi-exclamation-octagon me-1"></i><%= isEn ? 'File missing or invalid' : 'File hilang atau tidak valid' %></span>
+                    <% } %>
+                  </div>
+                </div>
+                <% if (doc.fileValid) { %>
+                  <a
+                    href="/admin/achievements/<%= achievement.id %>/documents/<%= doc.id %>"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-sm btn-outline-primary"
+                  >
+                    <i class="bi bi-box-arrow-up-right me-1"></i><%= isEn ? 'Inspect File' : 'Buka Bukti' %>
+                  </a>
+                <% } %>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white border-bottom py-3">
+        <h2 class="h6 fw-bold mb-0"><%= isEn ? 'Verification Decision' : 'Keputusan Verifikasi' %></h2>
+      </div>
+      <div class="card-body">
+        <% if (!achievement.is_active) { %>
+          <div class="alert alert-secondary small mb-0">
+            <%= isEn ? 'This achievement has been deactivated by its owner.' : 'Prestasi ini telah dinonaktifkan oleh pemiliknya.' %>
+          </div>
+        <% } else { %>
+          <div class="mb-4">
+            <p class="small text-muted mb-2">
+              <%= isEn
+                ? 'Verification requires at least one active, validated evidence file in storage.'
+                : 'Verifikasi hanya dapat dilakukan jika terdapat minimal satu dokumen bukti aktif yang valid.' %>
+            </p>
+            <form action="/admin/achievements/<%= achievement.id %>/verify" method="POST">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+              <button
+                type="submit"
+                class="btn btn-success w-100 fw-semibold"
+                <%= !canVerify ? 'disabled' : '' %>
+              >
+                <i class="bi bi-patch-check-fill me-1"></i>
+                <%= isEn ? 'Verify Achievement' : 'Verifikasi Prestasi' %>
+              </button>
+            </form>
+            <% if (!canVerify) { %>
+              <div class="form-text text-danger mt-1">
+                <%= isEn
+                  ? 'Verify button is disabled until a valid evidence file is present.'
+                  : 'Tombol verifikasi dinonaktifkan karena belum ada file bukti yang valid.' %>
+              </div>
+            <% } %>
+          </div>
+
+          <hr />
+
+          <form action="/admin/achievements/<%= achievement.id %>/reject" method="POST">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <div class="mb-3">
+              <label for="rejectionReasonInput" class="form-label small fw-semibold text-danger">
+                <%= isEn ? 'Reject with Reason (Required)' : 'Tolak dengan Alasan (Wajib)' %>
+              </label>
+              <textarea
+                id="rejectionReasonInput"
+                name="rejection_reason"
+                class="form-control form-control-sm"
+                rows="3"
+                maxlength="500"
+                required
+                placeholder="<%= isEn ? 'Explain what needs to be fixed by the student...' : 'Jelaskan alasan penolakan atau perbaikan yang diperlukan...' %>"
+              ></textarea>
+            </div>
+            <button type="submit" class="btn btn-outline-danger w-100 fw-semibold">
+              <i class="bi bi-x-circle me-1"></i>
+              <%= isEn ? 'Reject Achievement' : 'Tolak Prestasi' %>
+            </button>
+          </form>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,184 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<% const isEn = lang === 'en'; %>
+
+<div class="mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+  <a href="/portfolios" class="btn btn-sm btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>
+    <%= isEn ? 'Back to Public Directory' : 'Kembali ke Direktori Publik' %>
+  </a>
+  <a href="/portfolio/<%= portfolio.public_id %>/pdf" class="btn btn-sm btn-danger fw-semibold">
+    <i class="bi bi-file-earmark-pdf-fill me-1"></i>
+    <%= isEn ? 'Export PDF' : 'Unduh PDF' %>
+  </a>
+</div>
+
+<div class="card border-0 shadow-sm overflow-hidden mb-4">
+  <div class="hero-banner-fst rounded-0 py-4 px-4">
+    <div class="d-flex flex-column flex-md-row align-items-md-center gap-3">
+      <% if (portfolio.has_photo) { %>
+        <img
+          src="/portfolio/<%= portfolio.public_id %>/photo"
+          alt="<%= portfolio.full_name %>"
+          class="avatar-circle bg-white"
+        />
+      <% } else { %>
+        <div class="avatar-placeholder border border-2 border-white">
+          <%= portfolio.full_name.charAt(0).toUpperCase() %>
+        </div>
+      <% } %>
+      <div>
+        <div class="hero-eyebrow mb-1"><%= isEn ? portfolio.faculty_name_en : portfolio.faculty_name_id %></div>
+        <h1 class="h3 fw-bold mb-1"><%= portfolio.full_name %></h1>
+        <div class="text-white-75 small">
+          <i class="bi bi-mortarboard-fill me-1"></i><%= portfolio.program_name %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-body p-4">
+    <h2 class="h6 fw-bold text-primary mb-2"><%= isEn ? 'About' : 'Tentang Mahasiswa' %></h2>
+    <% if (portfolio.bio) { %>
+      <p class="small mb-0" style="white-space: pre-line;"><%= portfolio.bio %></p>
+    <% } else { %>
+      <p class="small text-muted fst-italic mb-0">
+        <%= isEn ? 'No public bio provided.' : 'Mahasiswa belum menambahkan bio profil.' %>
+      </p>
+    <% } %>
+  </div>
+</div>
+
+<!-- Verified Achievements -->
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+    <h2 class="h6 fw-bold mb-0">
+      <i class="bi bi-patch-check-fill text-success me-2"></i>
+      <%= isEn ? 'Verified Achievements' : 'Prestasi Terverifikasi' %>
+    </h2>
+    <span class="badge bg-success-subtle text-success border border-success-subtle">
+      <%= portfolio.achievements.length %> <%= isEn ? 'verified' : 'terverifikasi' %>
+    </span>
+  </div>
+  <div class="card-body">
+    <% if (portfolio.achievements.length === 0) { %>
+      <p class="small text-muted mb-0">
+        <%= isEn ? 'No public verified achievements yet.' : 'Belum ada prestasi terverifikasi yang ditampilkan.' %>
+      </p>
+    <% } else { %>
+      <div class="d-flex flex-column gap-3">
+        <% portfolio.achievements.forEach((ach) => { %>
+          <div class="p-3 rounded-3 border bg-light-subtle">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-1">
+              <h3 class="h6 fw-bold mb-0"><%= ach.title %></h3>
+              <span class="badge bg-success">
+                <i class="bi bi-patch-check me-1"></i><%= isEn ? 'Admin Verified' : 'Terverifikasi Admin' %>
+              </span>
+            </div>
+            <div class="small text-muted mb-2">
+              <span class="fw-semibold text-primary">
+                <%= isEn ? ach.category_name_en : ach.category_name_id %>
+              </span>
+              <% if (ach.level_name_id) { %>
+                &bull; <%= isEn ? ach.level_name_en : ach.level_name_id %>
+              <% } %>
+              &bull; <%= ach.organizer %>
+              &bull; <%= ach.achievement_year %>
+              <% if (ach.rank_or_award) { %>
+                &bull; <strong><%= ach.rank_or_award %></strong>
+              <% } %>
+            </div>
+            <% if (ach.description) { %>
+              <p class="small mb-0" style="white-space: pre-line;"><%= ach.description %></p>
+            <% } %>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Organization Experiences (Student-Submitted) -->
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+        <h2 class="h6 fw-bold mb-0">
+          <i class="bi bi-people-fill text-primary me-2"></i>
+          <%= isEn ? 'Organization Experiences' : 'Pengalaman Organisasi' %>
+        </h2>
+        <span class="badge bg-secondary-subtle text-secondary border">
+          <%= isEn ? 'Student-Submitted' : 'Diajukan Mahasiswa' %>
+        </span>
+      </div>
+      <div class="card-body">
+        <% if (portfolio.organizations.length === 0) { %>
+          <p class="small text-muted mb-0">
+            <%= isEn ? 'No public organization records.' : 'Belum ada pengalaman organisasi yang ditampilkan.' %>
+          </p>
+        <% } else { %>
+          <div class="d-flex flex-column gap-3">
+            <% portfolio.organizations.forEach((org) => { %>
+              <div class="border-start border-3 border-primary ps-3">
+                <div class="fw-bold small"><%= org.organization_name %></div>
+                <div class="small text-primary fw-semibold"><%= org.position %></div>
+                <div class="text-muted mb-1" style="font-size: 0.78rem;">
+                  <%= new Date(org.start_date).toISOString().slice(0, 10) %>
+                  &ndash;
+                  <%= org.end_date ? new Date(org.end_date).toISOString().slice(0, 10) : (isEn ? 'Present' : 'Sekarang') %>
+                  &bull; <em><%= isEn ? 'Student-submitted (not admin-verified)' : 'Diajukan mahasiswa (tidak diverifikasi admin)' %></em>
+                </div>
+                <% if (org.description) { %>
+                  <p class="small mb-0" style="white-space: pre-line;"><%= org.description %></p>
+                <% } %>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trainings & Seminars (Student-Submitted) -->
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+        <h2 class="h6 fw-bold mb-0">
+          <i class="bi bi-patch-check text-primary me-2"></i>
+          <%= isEn ? 'Trainings & Seminars' : 'Pelatihan & Seminar' %>
+        </h2>
+        <span class="badge bg-secondary-subtle text-secondary border">
+          <%= isEn ? 'Student-Submitted' : 'Diajukan Mahasiswa' %>
+        </span>
+      </div>
+      <div class="card-body">
+        <% if (portfolio.trainings.length === 0) { %>
+          <p class="small text-muted mb-0">
+            <%= isEn ? 'No public training records.' : 'Belum ada riwayat pelatihan yang ditampilkan.' %>
+          </p>
+        <% } else { %>
+          <div class="d-flex flex-column gap-3">
+            <% portfolio.trainings.forEach((tr) => { %>
+              <div class="border-start border-3 border-info ps-3">
+                <div class="fw-bold small"><%= tr.name %></div>
+                <div class="small text-primary fw-semibold"><%= tr.organizer %></div>
+                <div class="text-muted mb-1" style="font-size: 0.78rem;">
+                  <%= new Date(tr.start_date).toISOString().slice(0, 10) %>
+                  <% if (tr.end_date) { %>
+                    &ndash; <%= new Date(tr.end_date).toISOString().slice(0, 10) %>
+                  <% } %>
+                  &bull; <em><%= isEn ? 'Student-submitted (not admin-verified)' : 'Diajukan mahasiswa (tidak diverifikasi admin)' %></em>
+                </div>
+                <% if (tr.description) { %>
+                  <p class="small mb-0" style="white-space: pre-line;"><%= tr.description %></p>
+                <% } %>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
