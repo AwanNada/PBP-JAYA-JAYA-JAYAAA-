@@ -1,4 +1,4 @@
-Buat file **`README.md`** di folder utama proyek (`PBP-JAYA-JAYA-JAYAAA-/README.md`), lalu salin dan tempel isi lengkap berikut agar anggota tim langsung paham cara menjalankan proyek, akun uji coba, dan status halaman yang masih kosong:
+
 
 ```markdown
 # Student Achievement & Portfolio System — FST
